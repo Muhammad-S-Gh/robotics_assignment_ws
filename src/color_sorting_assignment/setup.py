@@ -13,6 +13,7 @@ setup(
         ('share/' + package_name, ['package.xml']),
         ('share/' + package_name + '/worlds', glob('worlds/*.wbt')),
         ('share/' + package_name + '/protos', glob('protos/*.proto')),
+        ('share/' + package_name + '/protos/youbot',glob('protos/youbot/*.proto')),
         ('share/' + package_name + '/textures', glob('textures/*')),
         ('share/' + package_name + '/controllers/line_follower',
          glob('controllers/line_follower/*.py')),

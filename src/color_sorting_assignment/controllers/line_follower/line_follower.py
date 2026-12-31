@@ -1,85 +1,142 @@
-"""Three-camera reflectance line follower for Robot 1."""
+"""Continuous three-sensor line follower and color logger for Robot 1."""
 # robotictreehashset
+from collections import Counter
 from controller import Robot
 
 robot = Robot()
 time_step = int(robot.getBasicTimeStep())
 
-sensor_names = ("line_left", "line_center", "line_right")
-sensors = [robot.getDevice(name) for name in sensor_names]
-for sensor in sensors:
+line_names = ("line_left", "line_center", "line_right")
+line_sensors = [robot.getDevice(name) for name in line_names]
+for sensor in line_sensors:
     sensor.enable(time_step)
 
-cube_color_sensor = robot.getDevice("cube_color_sensor")
-cube_color_sensor.enable(time_step)
-front_distance_sensor = robot.getDevice("front distance sensor")
-front_distance_sensor.enable(time_step)
+cube_camera = robot.getDevice("front_camera")
+cube_camera.enable(time_step)
 
-# All four youBot wheel joints share the same axis; matching signs drive forward.
-motors = [robot.getDevice(name) for name in ("wheel1", "wheel2", "wheel3", "wheel4")]
-for motor in motors:
-    motor.setPosition(float("inf"))
-    motor.setVelocity(0.0)
+wheels = [robot.getDevice(name) for name in ("wheel1", "wheel2", "wheel3", "wheel4")]
+for wheel in wheels:
+    wheel.setPosition(float("inf"))
+    wheel.setVelocity(0.0)
 
 base_speed = 3.0
-turn_gain = 2.0
+max_speed = 6.0
+turn_gain = 2.8
 last_error = 0.0
-last_pad_colors = None
+
+pickup_order = []
+destination_order = []
+last_pad_color = None
+pickup_printed = False
+destination_printed = False
+last_cube_color = None
+cube_missing_ticks = 0
 
 
-def brightness(camera):
-    red, green, blue = rgb(camera)
-    return (red + green + blue) / 3.0
-
-
-def rgb(camera):
+def rgb_at(camera, x, y):
     image = camera.getImage()
     if image is None:
-        return (255, 255, 255)
-    return (camera.imageGetRed(image, 1, 0, 0),
-            camera.imageGetGreen(image, 1, 0, 0),
-            camera.imageGetBlue(image, 1, 0, 0))
+        return None
+    width = camera.getWidth()
+    return (camera.imageGetRed(image, width, x, y),
+            camera.imageGetGreen(image, width, x, y),
+            camera.imageGetBlue(image, width, x, y))
 
 
-def color_name(camera):
-    red, green, blue = rgb(camera)
-    if min(red, green, blue) > 180:
-        return "none"
+def classify(rgb):
+    if rgb is None:
+        return None
+    red, green, blue = rgb
+    high = max(rgb)
+    low = min(rgb)
+    if high < 135 or high - low < 55:
+        return None
     if red > green * 1.35 and red > blue * 1.35:
         return "red"
-    if green > red * 1.2 and green > blue * 1.2:
+    if green > red * 1.20 and green > blue * 1.20:
         return "green"
-    if blue > red * 1.2 and blue > green * 1.1:
+    if blue > red * 1.20 and blue > green * 1.10:
         return "blue"
-    if red > 120 and green > 120 and blue < 110:
+    if red > 120 and green > 120 and blue < 115:
         return "yellow"
-    return "unknown"
+    return None
 
 
-def drive(right_side_speed, left_side_speed):
-    for index, motor in enumerate(motors):
-        motor.setVelocity(right_side_speed if index in (0, 2) else left_side_speed)
+def camera_color(camera):
+    width = camera.getWidth()
+    height = camera.getHeight()
+    # Vote over the center of the image so a cube still registers when it is
+    # slightly off the optical center.
+    colors = []
+    for y in range(height * 2 // 5, height * 3 // 5, max(1, height // 24)):
+        for x in range(width * 2 // 5, width * 3 // 5, max(1, width // 24)):
+            color = classify(rgb_at(camera, x, y))
+            if color is not None:
+                colors.append(color)
+    if not colors:
+        return None
+    color, count = Counter(colors).most_common(1)[0]
+    return color if count >= 3 else None
+
+
+def drive(right_speed, left_speed):
+    right_speed = max(-max_speed, min(max_speed, right_speed))
+    left_speed = max(-max_speed, min(max_speed, left_speed))
+    for index, wheel in enumerate(wheels):
+        wheel.setVelocity(right_speed if index in (0, 2) else left_speed)
 
 
 while robot.step(time_step) != -1:
-    # Report side pad colors and cube color as each camera passes over them.
-    pad_colors = (color_name(sensors[0]), color_name(sensors[2]),
-                  color_name(cube_color_sensor))
-    if pad_colors != last_pad_colors and any(color != "none" for color in pad_colors):
-        print("Ground colors (left, right, cube):", pad_colors)
-        last_pad_colors = pad_colors
+    # The pads are laid out along the route, so the center downward sensor sees
+    # them in travel order. Split the stream into its first and last four colors.
+    pad_color = classify(rgb_at(line_sensors[1], 0, 0))
+    if pad_color is not None and pad_color != last_pad_color:
+        if len(pickup_order) < 4:
+            pickup_order.append(pad_color)
+        elif len(destination_order) < 4:
+            destination_order.append(pad_color)
+        last_pad_color = pad_color
+        print("Pad color detected:", pad_color)
+        if len(pickup_order) == 4 and not pickup_printed:
+            print("Pickup array:", pickup_order)
+            pickup_printed = True
+        if len(destination_order) == 4 and not destination_printed:
+            print("Destination array:", destination_order)
+            destination_printed = True
+    elif pad_color is None:
+        last_pad_color = None
 
-    # The floor image is mostly white, so even a narrow black line lowers the
-    # average brightness of each 1x1 downward-facing camera pixel.
-    raw = [brightness(sensor) for sensor in sensors]
-    strength = [max(0.0, 235.0 - value) for value in raw]
-    total = sum(strength)
-    if total < 5.0:
-        # Keep moving slowly while steering toward the last side that saw tape.
+    cube_color = camera_color(cube_camera)
+    if cube_color is None:
+        cube_missing_ticks += 1
+        if cube_missing_ticks >= max(1, int(0.35 * 1000 / time_step)):
+            last_cube_color = None
+    else:
+        cube_missing_ticks = 0
+        if cube_color != last_cube_color:
+            print("Cube color detected:", cube_color)
+            last_cube_color = cube_color
+
+    # Dark samples indicate the black route. Colored pads are excluded so they
+    # don't pull the steering away from the tape while the robot reads them.
+    darkness = []
+    for sensor in line_sensors:
+        sample = rgb_at(sensor, 0, 0)
+        color = classify(sample)
+        if color is not None or sample is None:
+            darkness.append(0.0)
+        else:
+            brightness = sum(sample) / 3.0
+            darkness.append(max(0.0, 190.0 - brightness))
+
+    left_dark, center_dark, right_dark = darkness
+    total_dark = left_dark + center_dark + right_dark
+    if total_dark > 8.0:
+        error = (right_dark - left_dark) / total_dark
+        last_error = error
+        correction = turn_gain * error
+        drive(base_speed - correction, base_speed + correction)
+    else:
+        # Keep rolling and gently search in the direction last seen on the line.
         correction = turn_gain * last_error
-        drive(base_speed * 0.55 + correction, base_speed * 0.55 - correction)
-        continue
-    error = (strength[0] - strength[2]) / total
-    last_error = error
-    correction = turn_gain * error
-    drive(base_speed + correction, base_speed - correction)
+        drive(base_speed * 0.75 - correction, base_speed * 0.75 + correction)
