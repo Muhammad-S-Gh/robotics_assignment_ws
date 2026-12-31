@@ -14,7 +14,7 @@ WorldInfo {
 }
 Viewpoint {
   orientation 0 0 1 0
-  position 0 0 7.0
+  position 0 0 10.5
 }
 Background {
   backUrl [ "../textures/sky_side.png" ]
@@ -38,13 +38,13 @@ Solid {
   children [
     Shape {
       appearance PBRAppearance { baseColor 0.9 0.94 0.96 roughness 1 }
-      geometry Box { size 6.0 4.2 0.098 }
+      geometry Box { size 9.8 4.2 0.098 }
     }
     Shape {
       appearance PBRAppearance {
         baseColor 1 1 1
         baseColorMap ImageTexture {
-          url [ "../textures/platerobotic_webots.png" ]
+          url [ "../textures/floor_pow2.png" ]
           repeatS FALSE
           repeatT FALSE
         }
@@ -53,32 +53,27 @@ Solid {
       geometry IndexedFaceSet {
         coord Coordinate {
           point [
-            -3 -2.1 0.05
-             3 -2.1 0.05
-             3  2.1 0.05
-            -3  2.1 0.05
+            -4.9 -2.1 0.05
+             4.9 -2.1 0.05
+             4.9  2.1 0.05
+            -4.9  2.1 0.05
           ]
         }
         texCoord TextureCoordinate {
-          point [
-            0 0.14990234375
-            1 0.14990234375
-            1 0.849853515625
-            0 0.849853515625
-          ]
+          point [ 0 0.0712890625, 1 0.0712890625, 1 0.9287109375, 0 0.9287109375 ]
         }
         coordIndex [ 0, 1, 2, 3, -1 ]
         texCoordIndex [ 0, 1, 2, 3, -1 ]
       }
     }
   ]
-  boundingObject Box { size 6.0 4.2 0.1 }
+  boundingObject Box { size 9.8 4.2 0.1 }
 }
 
 # Perimeter walls leave a wide gap around the raised center platform.
 Solid {
   name "Left boundary wall"
-  translation -3.02 0 0.16
+  translation -4.92 0 0.16
   children [ Shape {
     appearance PBRAppearance { baseColor 0.72 0.75 0.78 roughness 1 }
     geometry Box { size 0.08 4.36 0.32 }
@@ -87,7 +82,7 @@ Solid {
 }
 Solid {
   name "Right boundary wall"
-  translation 3.02 0 0.16
+  translation 4.92 0 0.16
   children [ Shape {
     appearance PBRAppearance { baseColor 0.72 0.75 0.78 roughness 1 }
     geometry Box { size 0.08 4.36 0.32 }
@@ -99,81 +94,67 @@ Solid {
   translation 0 -2.14 0.16
   children [ Shape {
     appearance PBRAppearance { baseColor 0.72 0.75 0.78 roughness 1 }
-    geometry Box { size 6.12 0.08 0.32 }
+    geometry Box { size 9.92 0.08 0.32 }
   } ]
-  boundingObject Box { size 6.12 0.08 0.32 }
+  boundingObject Box { size 9.92 0.08 0.32 }
 }
 Solid {
   name "Far boundary wall"
   translation 0 2.14 0.16
   children [ Shape {
     appearance PBRAppearance { baseColor 0.72 0.75 0.78 roughness 1 }
-    geometry Box { size 6.12 0.08 0.32 }
+    geometry Box { size 9.92 0.08 0.32 }
   } ]
-  boundingObject Box { size 6.12 0.08 0.32 }
-}
-Solid {
-  name "Optional black center guide line"
-  translation 0 0 0.003
-  children [
-    Shape {
-      appearance PBRAppearance { baseColor 0.025 0.025 0.025 roughness 1 }
-      geometry Box { size 0.025 4.2 0.006 }
-    }
-  ]
-}
-Solid {
-  name "Optional black drive guide - first side"
-  translation -2.0 0 0.003
-  children [ Shape {
-    appearance PBRAppearance { baseColor 0.015 0.015 0.015 roughness 1 }
-    geometry Box { size 1.8 0.024 0.006 }
-  } ]
-}
-Solid {
-  name "Optional black drive guide - second side"
-  translation 2.0 0 0.003
-  children [ Shape {
-    appearance PBRAppearance { baseColor 0.015 0.015 0.015 roughness 1 }
-    geometry Box { size 1.8 0.024 0.006 }
-  } ]
+  boundingObject Box { size 9.92 0.08 0.32 }
 }
 Solid {
   name "Raised center platform"
   translation 0 0 0.11
-  children [ Shape {
-    appearance PBRAppearance { baseColor 0.48 0.53 0.57 roughness 0.9 }
-    geometry Box { size 2.0 2.0 0.22 }
-  } ]
+  children [
+    Shape {
+      appearance PBRAppearance { baseColor 0.48 0.53 0.57 roughness 0.9 }
+      geometry Box { size 2.0 2.0 0.22 }
+    }
+    Shape {
+      appearance PBRAppearance {
+        baseColor 1 1 1
+        baseColorMap ImageTexture {
+          url [ "../textures/platform_pow2.png" ]
+          repeatS FALSE
+          repeatT FALSE
+        }
+        roughness 1
+      }
+      geometry IndexedFaceSet {
+        coord Coordinate { point [ -1 -1 0.111, 1 -1 0.111, 1 1 0.111, -1 1 0.111 ] }
+        texCoord TextureCoordinate { point [ 0 0.125, 1 0.125, 1 0.875, 0 0.875 ] }
+        coordIndex [ 0, 1, 2, 3, -1 ]
+        texCoordIndex [ 0, 1, 2, 3, -1 ]
+      }
+    }
+  ]
   boundingObject Box { size 2.0 2.0 0.22 }
 }
 
-SortCube { translation -2.15 -0.62 0.045 name "Yellow pickup cube" color 1 0.78 0.02 }
-SortCube { translation -2.15 -0.21 0.045 name "Red pickup cube" color 0.88 0.06 0.06 }
-SortCube { translation -2.15 0.21 0.045 name "Green pickup cube" color 0.08 0.68 0.2 }
-SortCube { translation -2.15 0.62 0.045 name "Blue pickup cube" color 0.05 0.25 0.92 }
+SortCube { translation 4.48 -0.43 0.045 name "Yellow pickup cube" color 1 0.78 0.02 }
+SortCube { translation 4.48 -0.78 0.045 name "Red pickup cube" color 0.88 0.06 0.06 }
+SortCube { translation 4.48 -1.13 0.045 name "Green pickup cube" color 0.08 0.68 0.2 }
+SortCube { translation 4.48 -1.48 0.045 name "Blue pickup cube" color 0.05 0.25 0.92 }
 
-# Describe pickup order.
-ColorTile { translation -1.60 -0.60 0.006 name "Pickup sequence tile 1" color 1 0.78 0.02 }
-ColorTile { translation -1.60 -0.20 0.006 name "Pickup sequence tile 2" color 0.08 0.68 0.2 }
-ColorTile { translation -1.60 0.20 0.006 name "Pickup sequence tile 3" color 0.88 0.06 0.06 }
-ColorTile { translation -1.60 0.60 0.006 name "Pickup sequence tile 4" color 0.05 0.25 0.92 }
-# Describe destination order.
-ColorTile { translation -1.32 -0.60 0.006 name "Destination sequence tile 1" color 0.05 0.25 0.92 }
-ColorTile { translation -1.32 -0.20 0.006 name "Destination sequence tile 2" color 0.08 0.68 0.2 }
-ColorTile { translation -1.32 0.20 0.006 name "Destination sequence tile 3" color 1 0.78 0.02 }
-ColorTile { translation -1.32 0.60 0.006 name "Destination sequence tile 4" color 0.88 0.06 0.06 }
-
-# Cubes Destination pads
-ColorTile { translation 2.20 -0.62 0.006 name "Yellow destination pad" color 1 0.78 0.02 }
-ColorTile { translation 2.20 -0.21 0.006 name "Red destination pad" color 0.88 0.06 0.06 }
-ColorTile { translation 2.20 0.21 0.006 name "Green destination pad" color 0.08 0.68 0.2 }
-ColorTile { translation 2.20 0.62 0.006 name "Blue destination pad" color 0.05 0.25 0.92 }
+# The two right-side slot columns hold the editable pickup and destination orders.
+ColorTile { translation 3.22 0.97 0.006 name "Pickup sequence tile 1" color 1 0.78 0.02 }
+ColorTile { translation 3.22 0.74 0.006 name "Pickup sequence tile 2" color 0.08 0.68 0.2 }
+ColorTile { translation 3.22 0.51 0.006 name "Pickup sequence tile 3" color 0.88 0.06 0.06 }
+ColorTile { translation 3.22 0.28 0.006 name "Pickup sequence tile 4" color 0.05 0.25 0.92 }
+ColorTile { translation 3.63 0.97 0.006 name "Destination sequence tile 1" color 0.05 0.25 0.92 }
+ColorTile { translation 3.63 0.74 0.006 name "Destination sequence tile 2" color 0.08 0.68 0.2 }
+ColorTile { translation 3.63 0.51 0.006 name "Destination sequence tile 3" color 1 0.78 0.02 }
+ColorTile { translation 3.63 0.28 0.006 name "Destination sequence tile 4" color 0.88 0.06 0.06 }
 
 Youbot {
-  translation -2.65 0 0.12
+  translation -1.80 1.55 0.12
   name "Robot 1 - first half - KUKA youBot"
-  controller "<extern>"
+  controller "line_follower"
   numberOfArms 1
   bodySlot [
     Camera {
@@ -188,6 +169,34 @@ Youbot {
       translation 0.28 0 0.16
       name "front distance sensor"
       lookupTable [ 0 0 0, 1.5 1.5 0 ]
+    }
+    Camera {
+      translation 0.15 0.11 -0.025
+      name "line_left"
+      width 1
+      height 1
+      fieldOfView 0.75
+    }
+    Camera {
+      translation 0.15 0 -0.025
+      name "line_center"
+      width 1
+      height 1
+      fieldOfView 0.75
+    }
+    Camera {
+      translation 0.15 -0.11 -0.025
+      name "line_right"
+      width 1
+      height 1
+      fieldOfView 0.75
+    }
+    Camera {
+      translation 0.13 -0.20 -0.025
+      name "cube_color_sensor"
+      width 1
+      height 1
+      fieldOfView 0.45
     }
   ]
 }
