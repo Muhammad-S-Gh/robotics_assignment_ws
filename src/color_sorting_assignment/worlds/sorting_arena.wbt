@@ -48,6 +48,7 @@ Solid {
   children [
     Shape {
       appearance PBRAppearance {
+        baseColor 1 1 1
         roughness 1
       }
       geometry Box {
@@ -56,9 +57,17 @@ Solid {
     }
     Shape {
       appearance PBRAppearance {
+        emissiveColor 1 1 1
         baseColorMap ImageTexture {
           url [
-            "../textures/floor_pow2.png"
+            "../textures/floor_pow2_texture.png"
+          ]
+          repeatS FALSE
+          repeatT FALSE
+        }
+        emissiveColorMap ImageTexture {
+          url [
+            "../textures/floor_pow2_texture.png"
           ]
           repeatS FALSE
           repeatT FALSE
@@ -181,6 +190,7 @@ Solid {
   children [
     Shape {
       appearance PBRAppearance {
+        baseColor 1 1 1
         roughness 0.9
       }
       geometry Box {
@@ -189,7 +199,15 @@ Solid {
     }
     Shape {
       appearance PBRAppearance {
+        emissiveColor 1 1 1
         baseColorMap ImageTexture {
+          url [
+            "../textures/platform_pow2.png"
+          ]
+          repeatS FALSE
+          repeatT FALSE
+        }
+        emissiveColorMap ImageTexture {
           url [
             "../textures/platform_pow2.png"
           ]
