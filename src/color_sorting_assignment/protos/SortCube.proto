@@ -1,7 +1,8 @@
 #VRML_SIM R2023b utf8
 
 PROTO SortCube [
-  field SFVec3f translation 0 0 0.045
+  field SFVec3f translation 0 0 0.005
+  field SFVec3f size 0.01 0.01 0.01
   field SFColor color 1 0 0
   field SFString name "Movable cube"
 ]
@@ -12,10 +13,10 @@ PROTO SortCube [
     children [
       Shape {
         appearance PBRAppearance { baseColor IS color roughness 0.7 metalness 0 }
-        geometry Box { size 0.09 0.09 0.09 }
+        geometry Box { size IS size }
       }
     ]
-    boundingObject Box { size 0.09 0.09 0.09 }
-    physics Physics { density -1 mass 0.08 }
+    boundingObject Box { size IS size }
+    physics Physics { density -1 mass 0.0001125 }
   }
 }

@@ -81,7 +81,7 @@ def process_cube_camera(camera):
 
         for contour in contours:
             area = cv2.contourArea(contour)
-            if area < 60 or area > frame_area * 0.35:
+            if area < 30 or area > frame_area * 0.35:
                 continue
 
             x, y, box_width, box_height = cv2.boundingRect(contour)

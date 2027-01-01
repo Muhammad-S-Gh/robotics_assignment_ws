@@ -16,8 +16,8 @@ WorldInfo {
   basicTimeStep 16
 }
 Viewpoint {
-  orientation -0.4438834119820004 0.34151993255791174 0.8284513577952886 2.006655243320232
-  position 2.6433480934743376 -1.367976532989585 5.221872981254547
+  orientation -0.46037290284268484 -0.29016500261873146 0.8389642790867031 4.1144110315679185
+  position 5.208891507374041 1.3195073325412103 5.104361666265091
 }
 Background {
   backUrl [
@@ -240,26 +240,26 @@ Solid {
   }
 }
 SortCube {
-  hidden rotation_0 -0.5442731635857714 0.6803414544821474 -0.4908179180851616 9.065897207537933e-17
-  translation 3.7 1.585 0.044984304
+  translation 1.96 0.295 0.0049999779275
+  size 0.05 0.07 0.03
   color 0.05 0.25 0.92
   name "Blue pickup cube"
 }
 SortCube {
-  hidden rotation_0 -0.7943263523543993 -0.39716317617719943 -0.4596814738970817 6.211961291809281e-17
-  translation 3.42 -1.9 0.044984304
+  translation 3.44 -1.95 0.025
+  size 0.07 0.05 0.03
   color 0.08 0.68 0.2
   name "Green pickup cube"
 }
 SortCube {
-  hidden rotation_0 -0.7261803943187102 0.6777683680307951 -0.11529125814213027 8.493627397016981e-17
-  translation 2 -1.68 0.044984304
+  translation 2 -1.68 0.0049999779275000005
+  size 0.05 0.07 0.03
   color 0.88 0.06 0.06
   name "Red pickup cube"
 }
 SortCube {
-  hidden rotation_0 0.7743910621729312 -0.5162607081152896 -0.36577775230729836 7.964846178692833e-17
-  translation 2.45 0.25 0.044984304
+  translation 3.55 1.6 0.015
+  size 0.05 0.07 0.03
   color 1 0.78 0.02
   name "Yellow pickup cube"
 }
@@ -304,30 +304,8 @@ ColorTile {
   name "Destination sequence tile 4"
 }
 Youbot {
-  hidden translation_7 0 0 0.077
-  hidden rotation_7 0 0 1 2.317885083598119e-06
-  hidden translation_8 0.033 0 0.07
-  hidden rotation_8 0 -1 0 0
-  hidden translation_9 0 0 0.155
-  hidden rotation_9 0 0.9999999999999999 0 3.31864617039563e-07
-  hidden translation_10 0 0 0.135
-  hidden rotation_10 0 -1 0 0
-  hidden translation_11 0 0 0.081
-  hidden rotation_11 0 0 1 0
-  hidden translation_12 0 3.5431023331054344e-11 0.09
-  hidden rotation_12 1 0 0 4.71239
-  hidden translation_13 0 -1.044730935963332e-10 0.09
-  hidden rotation_13 0 -0.7071067811865476 0.7071067811865476 3.14159
-  hidden translation_14 0.228 -0.158 -0.055
-  hidden rotation_14 0 -0.9999999999999999 0 3.770907607746908
-  hidden translation_15 0.228 0.158 -0.055
-  hidden rotation_15 0 0.9999999999999999 0 4.487551552183403
-  hidden translation_16 -0.228 -0.158 -0.055
-  hidden rotation_16 0 -1 0 3.7708213077062376
-  hidden translation_17 -0.228 0.158 -0.055
-  hidden rotation_17 0 1 0 4.487469893200922
-  translation 0.4415 1.59333 0.106679
-  rotation -0.018511803614649255 0.9447307100302446 0.3273243019585969 0.0022331413859650296
+  translation 0.423316 1.59514 0.102288
+  rotation -0.01788526176436905 0.8590845952297755 -0.5115210412588254 0.0031244733661697677
   name "Robot 1 - first half - KUKA youBot"
   controller "cameratest"
   bodySlot [
@@ -340,14 +318,14 @@ Youbot {
       height 240
     }
     Camera {
-      translation 0.26 0 0
+      translation 0.26 0 -0.06
       name "cube_camera"
       fieldOfView 1.15
       width 320
       height 240
     }
     DistanceSensor {
-      translation 0.28 0 -0.045
+      translation 0.28 0 -0.085
       name "front_distance"
       lookupTable [
         0 0 0
@@ -373,16 +351,8 @@ Youbot {
   ]
 }
 Youbot {
-  hidden translation_5 0.228 -0.158 -0.055
-  hidden rotation_5 0 1 0 0
-  hidden translation_6 0.228 0.158 -0.055
-  hidden rotation_6 0 1 0 0
-  hidden translation_7 -0.228 -0.158 -0.055
-  hidden rotation_7 0 1 0 0
-  hidden translation_8 -0.228 0.158 -0.055
-  hidden rotation_8 0 1 0 0
-  translation 0.7499999999995852 -1.7706546049629128e-08 0.3225416142670152
-  rotation 0.999999999997743 8.656653936412654e-07 -1.940318977162188e-06 1.684556955517598e-07
+  translation 0.7500000000012738 -1.7727142871259932e-08 0.32254161400123543
+  rotation 0.9999999999977439 -8.641910206683844e-07 -1.940462022031243e-06 1.684557134023005e-07
   name "Robot 2 - raised platform - KUKA youBot"
   controller "<none>"
   bodySlot [
@@ -475,18 +445,8 @@ Youbot {
   numberOfArms 0
 }
 E-puck {
-  hidden translation_1 0 0.026 0.02
-  hidden rotation_1 0 1 0 0
-  hidden translation_2 0 -0.025999999999999978 0.02
-  hidden rotation_2 0 1 0 0
-  hidden translation_45 0 0 -5.88586931908855e-07
-  hidden rotation_45 0 0 1 0
-  hidden translation_46 0 -6.165888707500197e-15 0
-  hidden rotation_46 0 0 1 0
-  hidden translation_47 0 4.825319177177259e-15 0
-  hidden rotation_47 0 0 1 0
-  translation 3.799996729296852 -0.9999999972445108 -1.3814353643944871e-05
-  rotation 4.351971498734392e-07 0.9999999997625096 -2.1789705856732497e-05 0.006098713701793124
+  translation 3.7999967293171646 -0.9999999972445123 -1.3814353021938952e-05
+  rotation 4.351972213023226e-07 0.9999999997625093 -2.178971658580994e-05 0.006098713773686274
   name "E-puck with gripper and lift"
   controller "epuck_gripper_lift"
   turretSlot [

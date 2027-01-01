@@ -17,6 +17,7 @@ from robot_motion import MecanumDrive
 
 
 class ControlMode(Enum):
+    DRIVE_TO_FIRST_MARKER = auto()
     LINE_FOLLOW = auto()
     TURN_90 = auto()
 
@@ -35,10 +36,23 @@ cube_camera.enable(webots_step_ms)
 front_distance = robot.getDevice("front_distance")
 front_distance.enable(webots_step_ms)
 
+# Match the arm and gripper device setup used by kuka.py.
+arm = [
+    robot.getDevice(name)
+    for name in ("arm1", "arm2", "arm3", "arm4")
+]
+for motor, speed in zip(arm, (0.5, 0.5, 0.5, 1.0)):
+    motor.setVelocity(speed)
+fingers = [
+    robot.getDevice("finger::left"),
+    robot.getDevice("finger::right"),
+]
+
 BLACK_THRESHOLD = 54
 MARKER_BLACK_THRESHOLD = 75
 MARKER_SIDE_MARGIN = 12
 CUBE_DEBUG_INTERVAL_MS = 500
+CUBE_PICKUP_DISTANCE_M = 0.12
 COLOR_TILES_PER_SEQUENCE = 4
 COLOR_TILE_STABLE_STEPS = 3
 COLOR_TILE_CLEAR_STEPS = 2
@@ -51,8 +65,9 @@ FORWARD_SPEED = 0.1
 
 TURN_ANGLE = np.pi / 2
 TURN_OMEGA = 1.8
-TURN_DURATION_MS = 3000
-PRE_TURN_DRIVE_MS = 500
+TURN_DURATION_MS = 4000
+OPEN = 0.025
+CLOSED = 0.005
 
 pid = PID(KP, KI, KD)
 motion = MecanumDrive(robot)
@@ -62,17 +77,36 @@ pad_candidate = None
 pad_candidate_steps = 0
 pad_active_color = None
 pad_blank_steps = 0
+pickup_index = 0
 
 
 def millis():
     return int(robot.getTime() * 1000)
 
 
+def check_marker_turn():
+    left_brightness = camera_brightness(left_marker_sensor)
+    right_brightness = camera_brightness(right_marker_sensor)
+    direction = marker_turn_direction(
+        left_brightness,
+        right_brightness,
+        MARKER_BLACK_THRESHOLD,
+        MARKER_SIDE_MARGIN,
+    )
+    markers_clear = (
+        left_brightness is not None
+        and right_brightness is not None
+        and left_brightness > MARKER_BLACK_THRESHOLD
+        and right_brightness > MARKER_BLACK_THRESHOLD
+    )
+    return left_brightness, right_brightness, direction, markers_clear
+
+
 def drive_straight_for(duration_ms):
     start_time_ms = millis()
     step_count = 0
     print(
-        f"[PRE-TURN] driving straight at {FORWARD_SPEED} m/s "
+        f"[DRIVE] driving straight at {FORWARD_SPEED} m/s "
         f"for {duration_ms} ms",
         flush=True,
     )
@@ -81,14 +115,14 @@ def drive_straight_for(duration_ms):
         motion.drive(FORWARD_SPEED, 0.0, 0.0)
         if robot.step(webots_step_ms) == -1:
             motion.stop()
-            print("[PRE-TURN] simulation stopped during straight drive.",
+            print("[DRIVE] simulation stopped during straight drive.",
                   flush=True)
             return False
         step_count += 1
 
     motion.stop()
     print(
-        f"[PRE-TURN] complete elapsed={millis() - start_time_ms} ms, "
+        f"[DRIVE] complete elapsed={millis() - start_time_ms} ms, "
         f"steps={step_count}; wheel commands stopped.",
         flush=True,
     )
@@ -103,6 +137,58 @@ def destination_color_for(cube_color):
         if pickup_color == cube_color:
             return destination_color
     return None
+
+
+def cube_pickup_target(cube_color, distance):
+    if (
+        len(color_tile_matrix[0]) != COLOR_TILES_PER_SEQUENCE
+        or len(color_tile_matrix[1]) != COLOR_TILES_PER_SEQUENCE
+        or pickup_index >= COLOR_TILES_PER_SEQUENCE
+        or cube_color != color_tile_matrix[0][pickup_index]
+        or not 0 < distance <= CUBE_PICKUP_DISTANCE_M
+    ):
+        return None
+
+    return (
+        color_tile_matrix[0][pickup_index],
+        color_tile_matrix[1][pickup_index],
+    )
+
+
+def move_arm(angles, gripper, seconds):
+    for motor, angle in zip(arm, angles):
+        motor.setPosition(angle)
+    for finger in fingers:
+        finger.setPosition(gripper)
+
+    for _ in range(int(seconds * 1000 / webots_step_ms)):
+        if robot.step(webots_step_ms) == -1:
+            return False
+    return True
+
+
+def grab_and_lift_cube(cube_color, destination_color):
+    print(
+        f"[ARM] Grabbing {cube_color} cube for {destination_color} destination.",
+        flush=True,
+    )
+    motion.stop()
+    sequence = (
+        ([0, -1.5, -0.8, 1.5], OPEN, 3),
+        ([0, -1.5, -0.8, 1.5], CLOSED, 2),
+        ([0, -0.2, -0.8, 1.5], CLOSED, 3),
+    )
+    for angles, gripper, seconds in sequence:
+        if not move_arm(angles, gripper, seconds):
+            print("[ARM] Simulation stopped during cube pickup.", flush=True)
+            return False
+
+    print(
+        f"[ARM] {cube_color} cube grasped and lifted; "
+        f"destination is {destination_color}. Placement is not implemented yet.",
+        flush=True,
+    )
+    return True
 
 
 def update_color_tile_matrix(tile_color):
@@ -157,11 +243,30 @@ def update_color_tile_matrix(tile_color):
         print("[SORT-PLAN] " + " | ".join(plan), flush=True)
 
 
-def grip_and_lift_cube(cube_color, destination_color):
-    raise NotImplementedError(
-        f"Transfer {cube_color!r} to {destination_color!r}: connect the "
-        "gripper and lift actuators before enabling cube transfer."
+def drive_straight_until_marker():
+    global marker_turn_armed
+
+    left_brightness, right_brightness, direction, markers_clear = (
+        check_marker_turn()
     )
+    tile_color = color_name(rgb_at(right_marker_sensor, 0, 0))
+    update_color_tile_matrix(tile_color)
+
+    if markers_clear:
+        marker_turn_armed = True
+    if direction and marker_turn_armed:
+        motion.stop()
+        marker_turn_armed = False
+        print(
+            f"[STRAIGHT-TO-MARKER] black detected; "
+            f"left={left_brightness}, right={right_brightness}, "
+            f"turn direction={direction}",
+            flush=True,
+        )
+        return direction
+
+    motion.drive(FORWARD_SPEED, 0.0, 0.0)
+    return 0
 
 
 mode = ControlMode.LINE_FOLLOW
@@ -174,7 +279,6 @@ last_cube_debug_ms = -1000
 
 print(
     f"[START] basic time step={webots_step_ms} ms, "
-    f"pre-turn drive={PRE_TURN_DRIVE_MS} ms, "
     f"turn duration={TURN_DURATION_MS} ms, omega={TURN_OMEGA} rad/s",
     flush=True,
 )
@@ -182,6 +286,12 @@ print(
     "[COLOR-TILES] scanning four pickup tiles, then four destination tiles.",
     flush=True,
 )
+# print("[ARM] Resetting to the open startup pose from kuka.py.", flush=True)
+# if not move_arm([0, -0.5, -1.2, -1.44], OPEN, 3):
+#     motion.stop()
+#     cv2.destroyAllWindows()
+#     raise RuntimeError("Simulation stopped while resetting the arm at startup.")
+
 if TURN_DURATION_MS < webots_step_ms:
     print(
         "[START][WARNING] turn duration is shorter than one Webots step; "
@@ -191,9 +301,15 @@ if TURN_DURATION_MS < webots_step_ms:
 
 while robot.step(webots_step_ms) != -1:
     match mode:
+        case ControlMode.DRIVE_TO_FIRST_MARKER:
+            direction = drive_straight_until_marker()
+            if direction:
+                turn_direction = direction
+                mode = ControlMode.TURN_90
+            continue
+
         case ControlMode.TURN_90:
-            if not drive_straight_for(PRE_TURN_DRIVE_MS):
-                break
+            # drive_straight_for(1000)
             if not motion.turn_90(
                 robot,
                 -turn_direction,
@@ -217,17 +333,15 @@ while robot.step(webots_step_ms) != -1:
                 motion.stop()
                 continue
 
-            left_brightness = camera_brightness(left_marker_sensor)
-            right_brightness = camera_brightness(right_marker_sensor)
+            (
+                left_brightness,
+                right_brightness,
+                marker_direction,
+                markers_clear,
+            ) = check_marker_turn()
             tile_color = color_name(rgb_at(right_marker_sensor, 0, 0))
             update_color_tile_matrix(tile_color)
 
-            marker_direction = marker_turn_direction(
-                left_brightness,
-                right_brightness,
-                MARKER_BLACK_THRESHOLD,
-                MARKER_SIDE_MARGIN,
-            )
             now_ms = millis()
             if now_ms - last_marker_debug_ms >= 1000:
                 print(
@@ -255,13 +369,6 @@ while robot.step(webots_step_ms) != -1:
                 )
                 last_cube_debug_ms = now_ms
 
-            markers_clear = (
-                left_brightness is not None and
-                right_brightness is not None and
-                left_brightness > MARKER_BLACK_THRESHOLD and
-                right_brightness > MARKER_BLACK_THRESHOLD
-            )
-
             if marker_direction and marker_turn_armed:
                 print(
                     f"[MARKER] detected turn direction={marker_direction}; "
@@ -275,6 +382,15 @@ while robot.step(webots_step_ms) != -1:
                 continue
             if markers_clear:
                 marker_turn_armed = True
+
+            target = cube_pickup_target(cube_color, cube_distance)
+            if target is not None:
+                target_color, target_destination = target
+                if not grab_and_lift_cube(target_color, target_destination):
+                    break
+                pickup_index += 1
+                mode = ControlMode.DRIVE_TO_FIRST_MARKER
+                continue
 
             result, error = process_line_image(
                 camera,
