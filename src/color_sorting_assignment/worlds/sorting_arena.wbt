@@ -48,7 +48,7 @@ Solid {
   children [
     Shape {
       appearance PBRAppearance {
-        baseColor 0.9 0.94 0.96
+        baseColor 1 1 1
         roughness 1
       }
       geometry Box {
@@ -57,7 +57,15 @@ Solid {
     }
     Shape {
       appearance PBRAppearance {
+        emissiveColor 1 1 1
         baseColorMap ImageTexture {
+          url [
+            "../textures/floor_pow2.png"
+          ]
+          repeatS FALSE
+          repeatT FALSE
+        }
+        emissiveColorMap ImageTexture {
           url [
             "../textures/floor_pow2.png"
           ]
@@ -174,7 +182,7 @@ Solid {
   children [
     Shape {
       appearance PBRAppearance {
-        baseColor 0.48 0.53 0.57
+        baseColor 1 1 1
         roughness 0.9
       }
       geometry Box {
@@ -183,7 +191,15 @@ Solid {
     }
     Shape {
       appearance PBRAppearance {
+        emissiveColor 1 1 1
         baseColorMap ImageTexture {
+          url [
+            "../textures/platform_pow2.png"
+          ]
+          repeatS FALSE
+          repeatT FALSE
+        }
+        emissiveColorMap ImageTexture {
           url [
             "../textures/platform_pow2.png"
           ]
@@ -310,7 +326,7 @@ Youbot {
 
     # Three downward-facing line sensors
     Camera {
-      translation 0.18 0.07 -0.025
+      translation 0.23 0.06 -0.045
       rotation 0 1 0 1.5708
       name "line_left"
       fieldOfView 0.10
@@ -319,7 +335,7 @@ Youbot {
     }
 
     Camera {
-      translation 0.18 0 -0.025
+      translation 0.23 0 -0.045
       rotation 0 1 0 1.5708
       name "line_center"
       fieldOfView 0.10
@@ -328,7 +344,7 @@ Youbot {
     }
 
     Camera {
-      translation 0.18 -0.07 -0.025
+      translation 0.23 -0.06 -0.045
       rotation 0 1 0 1.5708
       name "line_right"
       fieldOfView 0.10
