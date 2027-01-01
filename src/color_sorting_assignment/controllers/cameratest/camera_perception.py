@@ -2,6 +2,135 @@ import cv2
 import numpy as np
 
 
+def rgb_at(camera, x, y):
+    image = camera.getImage()
+    if image is None:
+        return None
+
+    width = camera.getWidth()
+    return (
+        camera.imageGetRed(image, width, x, y),
+        camera.imageGetGreen(image, width, x, y),
+        camera.imageGetBlue(image, width, x, y),
+    )
+
+
+def color_name(rgb):
+    if rgb is None:
+        return None
+
+    red, green, blue = rgb
+    high = max(rgb)
+    low = min(rgb)
+    if high < 100 or high == 0 or (high - low) / high < 0.50:
+        return None
+    if red > green * 1.35 and red > blue * 1.35:
+        return "red"
+    if green > red * 1.20 and green > blue * 1.20:
+        return "green"
+    if blue > red * 1.20 and blue > green * 1.10:
+        return "blue"
+    if red > 120 and green > 120 and blue < 115:
+        return "yellow"
+    return None
+
+
+def process_cube_camera(camera):
+    image = camera.getImage()
+    if image is None:
+        return None, None
+
+    width = camera.getWidth()
+    height = camera.getHeight()
+    frame = np.frombuffer(image, dtype=np.uint8).reshape((height, width, 4))
+    frame = cv2.cvtColor(frame, cv2.COLOR_BGRA2BGR)
+    hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
+
+    color_ranges = {
+        "red": (((0, 80, 40), (12, 255, 255)),
+                ((170, 80, 40), (179, 255, 255))),
+        "yellow": (((15, 80, 40), (38, 255, 255)),),
+        "green": (((38, 70, 40), (90, 255, 255)),),
+        "blue": (((90, 70, 40), (140, 255, 255)),),
+    }
+    draw_colors = {
+        "red": (0, 0, 255),
+        "yellow": (0, 255, 255),
+        "green": (0, 255, 0),
+        "blue": (255, 0, 0),
+    }
+
+    kernel = np.ones((3, 3), dtype=np.uint8)
+    frame_area = width * height
+    detected_color = None
+    largest_area = 0.0
+    for color, ranges in color_ranges.items():
+        mask = np.zeros((height, width), dtype=np.uint8)
+        for lower, upper in ranges:
+            mask = cv2.bitwise_or(
+                mask,
+                cv2.inRange(hsv, lower, upper),
+            )
+        mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
+        mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
+        contours, _ = cv2.findContours(
+            mask,
+            cv2.RETR_EXTERNAL,
+            cv2.CHAIN_APPROX_SIMPLE,
+        )
+
+        for contour in contours:
+            area = cv2.contourArea(contour)
+            if area < 60 or area > frame_area * 0.35:
+                continue
+
+            x, y, box_width, box_height = cv2.boundingRect(contour)
+            if (
+                x <= 1 or y <= 1 or
+                x + box_width >= width - 1 or
+                y + box_height >= height - 1
+            ):
+                continue
+            aspect_ratio = box_width / box_height
+            if not 0.45 <= aspect_ratio <= 2.2:
+                continue
+
+            draw_color = draw_colors[color]
+            cv2.drawContours(frame, [contour], -1, draw_color, 2)
+            cv2.rectangle(
+                frame,
+                (x, y),
+                (x + box_width, y + box_height),
+                draw_color,
+                1,
+            )
+            cv2.putText(
+                frame,
+                color,
+                (x, max(15, y - 5)),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.5,
+                draw_color,
+                2,
+            )
+            if area > largest_area:
+                largest_area = area
+                detected_color = color
+
+    if detected_color is None:
+        cv2.putText(
+            frame,
+            "Cube: not detected",
+            (10, 20),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.5,
+            (255, 255, 255),
+            1,
+        )
+
+    return frame, detected_color
+
+
 def camera_brightness(marker_sensor):
     image = marker_sensor.getImage()
     if image is None:
