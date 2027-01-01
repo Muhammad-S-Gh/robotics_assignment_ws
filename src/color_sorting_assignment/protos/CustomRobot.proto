@@ -1,0 +1,497 @@
+#VRML_SIM R2027a utf8
+
+PROTO CustomRobot [
+  field SFVec3f    translation 0 0 0.12
+  field SFRotation rotation 0 0 1 0
+  field SFString   name "CustomRobot"
+  field SFString   controller "line_follower"
+]
+{
+  Robot {
+    translation IS translation
+    rotation IS rotation
+    name IS name
+    controller IS controller
+
+    children [
+      # Main chassis.
+      Shape {
+        appearance PBRAppearance {
+          baseColor 0.16 0.19 0.23
+          roughness 0.65
+          metalness 0.25
+        }
+        geometry Box {
+          size 0.56 0.34 0.12
+        }
+      }
+
+      # Upper deck.
+      Pose {
+        translation -0.015 0 0.072
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor 0.28 0.31 0.35
+              roughness 0.6
+              metalness 0.3
+            }
+            geometry Box {
+              size 0.43 0.29 0.025
+            }
+          }
+        ]
+      }
+
+      # FOUR-WHEEL DIFFERENTIAL DRIVE.
+      # For every wheel, the Solid translation matches the HingeJoint anchor.
+      # Robot forward is +X. All wheel axles are along Y.
+
+      # Front-left wheel: wheel1.
+      HingeJoint {
+        jointParameters HingeJointParameters {
+          anchor 0.20 0.205 -0.045
+          axis 0 1 0
+        }
+        device [
+          RotationalMotor {
+            name "wheel1"
+            maxVelocity 20
+            maxTorque 10
+          }
+          PositionSensor {
+            name "wheel1_encoder"
+          }
+        ]
+        endPoint Solid {
+          translation 0.20 0.205 -0.045
+          name "front_left_wheel"
+          children [
+            Pose {
+              # R2027a Cylinder axis is local Z; rotate it onto the wheel axle (Y).
+              rotation 1 0 0 1.5708
+              children [
+                Shape {
+                  appearance PBRAppearance {
+                    baseColor 0.025 0.025 0.025
+                    roughness 1
+                  }
+                  geometry Cylinder {
+                    radius 0.075
+                    height 0.07
+                  }
+                }
+              ]
+            }
+          ]
+          boundingObject Pose {
+            rotation 1 0 0 1.5708
+            children [
+              Cylinder {
+                radius 0.075
+                height 0.07
+              }
+            ]
+          }
+          physics Physics {
+            density -1
+            mass 0.18
+          }
+        }
+      }
+
+      # Front-right wheel: wheel2.
+      HingeJoint {
+        jointParameters HingeJointParameters {
+          anchor 0.20 -0.205 -0.045
+          axis 0 1 0
+        }
+        device [
+          RotationalMotor {
+            name "wheel2"
+            maxVelocity 20
+            maxTorque 10
+          }
+          PositionSensor {
+            name "wheel2_encoder"
+          }
+        ]
+        endPoint Solid {
+          translation 0.20 -0.205 -0.045
+          name "front_right_wheel"
+          children [
+            Pose {
+              rotation 1 0 0 1.5708
+              children [
+                Shape {
+                  appearance PBRAppearance {
+                    baseColor 0.025 0.025 0.025
+                    roughness 1
+                  }
+                  geometry Cylinder {
+                    radius 0.075
+                    height 0.07
+                  }
+                }
+              ]
+            }
+          ]
+          boundingObject Pose {
+            rotation 1 0 0 1.5708
+            children [
+              Cylinder {
+                radius 0.075
+                height 0.07
+              }
+            ]
+          }
+          physics Physics {
+            density -1
+            mass 0.18
+          }
+        }
+      }
+
+      # Rear-left wheel: wheel3.
+      HingeJoint {
+        jointParameters HingeJointParameters {
+          anchor -0.20 0.205 -0.045
+          axis 0 1 0
+        }
+        device [
+          RotationalMotor {
+            name "wheel3"
+            maxVelocity 20
+            maxTorque 10
+          }
+          PositionSensor {
+            name "wheel3_encoder"
+          }
+        ]
+        endPoint Solid {
+          translation -0.20 0.205 -0.045
+          name "rear_left_wheel"
+          children [
+            Pose {
+              rotation 1 0 0 1.5708
+              children [
+                Shape {
+                  appearance PBRAppearance {
+                    baseColor 0.025 0.025 0.025
+                    roughness 1
+                  }
+                  geometry Cylinder {
+                    radius 0.075
+                    height 0.07
+                  }
+                }
+              ]
+            }
+          ]
+          boundingObject Pose {
+            rotation 1 0 0 1.5708
+            children [
+              Cylinder {
+                radius 0.075
+                height 0.07
+              }
+            ]
+          }
+          physics Physics {
+            density -1
+            mass 0.18
+          }
+        }
+      }
+
+      # Rear-right wheel: wheel4.
+      HingeJoint {
+        jointParameters HingeJointParameters {
+          anchor -0.20 -0.205 -0.045
+          axis 0 1 0
+        }
+        device [
+          RotationalMotor {
+            name "wheel4"
+            maxVelocity 20
+            maxTorque 10
+          }
+          PositionSensor {
+            name "wheel4_encoder"
+          }
+        ]
+        endPoint Solid {
+          translation -0.20 -0.205 -0.045
+          name "rear_right_wheel"
+          children [
+            Pose {
+              rotation 1 0 0 1.5708
+              children [
+                Shape {
+                  appearance PBRAppearance {
+                    baseColor 0.025 0.025 0.025
+                    roughness 1
+                  }
+                  geometry Cylinder {
+                    radius 0.075
+                    height 0.07
+                  }
+                }
+              ]
+            }
+          ]
+          boundingObject Pose {
+            rotation 1 0 0 1.5708
+            children [
+              Cylinder {
+                radius 0.075
+                height 0.07
+              }
+            ]
+          }
+          physics Physics {
+            density -1
+            mass 0.18
+          }
+        }
+      }
+
+      # Front RGB camera, facing forward (+X).
+      Camera {
+        translation 0.285 0 0.015
+        name "front_camera"
+        fieldOfView 1.15
+        width 320
+        height 240
+      }
+
+      # Front proximity sensor, facing forward (+X).
+      DistanceSensor {
+        translation 0.29 0 -0.045
+        rotation 0 0 1 0
+        name "front_distance"
+        type "infra-red"
+        lookupTable [
+          0 0 0
+          1.5 1.5 0
+        ]
+      }
+
+      # Three downward-facing line sensors.
+      DistanceSensor {
+        translation 0.23 0.045 -0.105
+        rotation 0 1 0 1.5708
+        name "line_left"
+        type "infra-red"
+        lookupTable [
+          0 1000 0
+          0.02 0 0
+        ]
+      }
+
+      DistanceSensor {
+        translation 0.23 0 -0.105
+        rotation 0 1 0 1.5708
+        name "line_center"
+        type "infra-red"
+        lookupTable [
+          0 1000 0
+          0.02 0 0
+        ]
+      }
+
+      DistanceSensor {
+        translation 0.23 -0.045 -0.105
+        rotation 0 1 0 1.5708
+        name "line_right"
+        type "infra-red"
+        lookupTable [
+          0 1000 0
+          0.02 0 0
+        ]
+      }
+
+      # Right-side downward-facing marker sensor
+      DistanceSensor {
+        translation 0.12 -0.175 -0.105
+        rotation 0 1 0 1.5708
+        name "right_marker_sensor"
+        type "infra-red"
+        lookupTable [
+          0 1000 0
+          0.02 0 0
+        ]
+      }
+
+      # Left-side downward-facing marker sensor
+      DistanceSensor {
+        translation 0.12 0.175 -0.105
+        rotation 0 1 0 1.5708
+        name "left_marker_sensor"
+        type "infra-red"
+        lookupTable [
+          0 1000 0
+          0.02 0 0
+        ]
+      }
+
+      # Vertical elevator and cube gripper.
+      Pose {
+        translation 0.285 0 -0.045
+        children [
+          SliderJoint {
+            jointParameters JointParameters {
+              axis 0 0 1
+            }
+            device [
+              LinearMotor {
+                name "lift_motor"
+                minPosition -0.08
+                maxPosition 0.12
+                maxVelocity 0.08
+                maxForce 30
+              }
+              PositionSensor {
+                name "lift_position"
+              }
+            ]
+            endPoint Solid {
+              translation 0 0 0
+              name "gripper_lift"
+              children [
+                # Horizontal plate that supports the cube.
+                Pose {
+                  translation -0.025 0 0.08
+                  children [
+                    Shape {
+                      appearance PBRAppearance {
+                        baseColor 0.22 0.24 0.27
+                        roughness 0.8
+                      }
+                      geometry Box {
+                        size 0.04 0.17 0.014
+                      }
+                    }
+                  ]
+                }
+
+                # Left jaw, moves inward along -Y.
+                Pose {
+                  translation 0.13 0.075 0.045
+                  children [
+                    SliderJoint {
+                      jointParameters JointParameters {
+                        axis 0 -1 0
+                      }
+                      device [
+                        LinearMotor {
+                          name "left_gripper_motor"
+                          minPosition 0
+                          maxPosition 0.055
+                          maxVelocity 0.04
+                          maxForce 20
+                        }
+                        PositionSensor {
+                          name "left_gripper_position"
+                        }
+                      ]
+                      endPoint Solid {
+                        translation 0 0 0
+                        name "left_gripper_jaw"
+                        children [
+                          Shape {
+                            appearance PBRAppearance {
+                              baseColor 0.12 0.14 0.17
+                              roughness 0.9
+                            }
+                            geometry Box {
+                              size 0.12 0.018 0.065
+                            }
+                          }
+                        ]
+                        boundingObject Box {
+                          size 0.12 0.018 0.065
+                        }
+                        physics Physics {
+                          density -1
+                          mass 0.06
+                        }
+                      }
+                    }
+                  ]
+                }
+
+                # Right jaw, moves inward along +Y.
+                Pose {
+                  translation 0.13 -0.075 0.045
+                  children [
+                    SliderJoint {
+                      jointParameters JointParameters {
+                        axis 0 1 0
+                      }
+                      device [
+                        LinearMotor {
+                          name "right_gripper_motor"
+                          minPosition 0
+                          maxPosition 0.055
+                          maxVelocity 0.04
+                          maxForce 20
+                        }
+                        PositionSensor {
+                          name "right_gripper_position"
+                        }
+                      ]
+                      endPoint Solid {
+                        translation 0 0 0
+                        name "right_gripper_jaw"
+                        children [
+                          Shape {
+                            appearance PBRAppearance {
+                              baseColor 0.12 0.14 0.17
+                              roughness 0.9
+                            }
+                            geometry Box {
+                              size 0.12 0.018 0.065
+                            }
+                          }
+                        ]
+                        boundingObject Box {
+                          size 0.12 0.018 0.065
+                        }
+                        physics Physics {
+                          density -1
+                          mass 0.06
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+              boundingObject Pose {
+                translation -0.025 0 0.08
+                children [
+                  Box {
+                    size 0.04 0.17 0.14
+                  }
+                ]
+              }
+              physics Physics {
+                density -1
+                mass 0.22
+              }
+            }
+          }
+        ]
+      }
+    ]
+
+    # Chassis collision shape. Each wheel has its own collision shape.
+    boundingObject Box {
+      size 0.56 0.34 0.12
+    }
+    physics Physics {
+      density -1
+      mass 8
+    }
+  }
+}
