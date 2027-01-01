@@ -14,3 +14,4 @@
 5 webots --stdout --stderr --mode=realtime \
  install/color_sorting_assignment/share/color_sorting_assignment/worlds/sorting_arena.wbt
 
+6 python3 scripts/run_sorting_arena.py

@@ -17,6 +17,8 @@ setup(
         ('share/' + package_name + '/textures', glob('textures/*')),
         ('share/' + package_name + '/controllers/line_follower',
          glob('controllers/line_follower/*.py')),
+        ('share/' + package_name + '/controllers/robot2_idle',
+         glob('controllers/robot2_idle/*.py')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
