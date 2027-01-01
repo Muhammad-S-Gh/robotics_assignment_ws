@@ -1,0 +1,181 @@
+#VRML_SIM R2027a utf8
+
+PROTO EPuckGripperLift [
+]
+{
+  Solid {
+    children [
+      Pose {
+        translation 0.015 0 0.025
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor 0.18 0.18 0.18
+              roughness 0.8
+            }
+            geometry Box {
+              size 0.025 0.025 0.05
+            }
+          }
+        ]
+      }
+      SliderJoint {
+        jointParameters JointParameters {
+          axis 0 0 1
+        }
+        device [
+          LinearMotor {
+            name "e-puck lift motor"
+            minPosition 0
+            maxPosition 0.08
+            maxVelocity 0.04
+            maxForce 5
+          }
+          PositionSensor {
+            name "e-puck lift sensor"
+          }
+        ]
+        endPoint Solid {
+          children [
+            Pose {
+              translation 0.035 0 0
+              children [
+                Shape {
+                  appearance PBRAppearance {
+                    baseColor 0.18 0.18 0.18
+                    roughness 0.8
+                  }
+                  geometry Box {
+                    size 0.07 0.022 0.012
+                  }
+                }
+              ]
+            }
+            SliderJoint {
+              jointParameters JointParameters {
+                axis 0 1 0
+              }
+              device [
+                LinearMotor {
+                  name "e-puck right gripper motor"
+                  minPosition 0
+                  maxPosition 0.03
+                  maxVelocity 0.04
+                  maxForce 2
+                }
+                PositionSensor {
+                  name "e-puck right gripper sensor"
+                }
+              ]
+              endPoint Solid {
+                children [
+                  Pose {
+                    translation 0.12 -0.055 0
+                    children [
+                      Shape {
+                        appearance PBRAppearance {
+                          baseColor 0.85 0.35 0.08
+                          roughness 0.8
+                        }
+                        geometry Box {
+                          size 0.07 0.012 0.07
+                        }
+                      }
+                    ]
+                  }
+                ]
+                name "e-puck right gripper finger"
+                boundingObject Pose {
+                  translation 0.12 -0.055 0
+                  children [
+                    Box {
+                      size 0.07 0.012 0.07
+                    }
+                  ]
+                }
+                physics Physics {
+                  density -1
+                  mass 0.015
+                }
+              }
+            }
+            SliderJoint {
+              jointParameters JointParameters {
+                axis 0 -1 0
+              }
+              device [
+                LinearMotor {
+                  name "e-puck left gripper motor"
+                  minPosition 0
+                  maxPosition 0.03
+                  maxVelocity 0.04
+                  maxForce 2
+                }
+                PositionSensor {
+                  name "e-puck left gripper sensor"
+                }
+              ]
+              endPoint Solid {
+                children [
+                  Pose {
+                    translation 0.12 0.055 0
+                    children [
+                      Shape {
+                        appearance PBRAppearance {
+                          baseColor 0.85 0.35 0.08
+                          roughness 0.8
+                        }
+                        geometry Box {
+                          size 0.07 0.012 0.07
+                        }
+                      }
+                    ]
+                  }
+                ]
+                name "e-puck left gripper finger"
+                boundingObject Pose {
+                  translation 0.12 0.055 0
+                  children [
+                    Box {
+                      size 0.07 0.012 0.07
+                    }
+                  ]
+                }
+                physics Physics {
+                  density -1
+                  mass 0.015
+                }
+              }
+            }
+          ]
+          name "e-puck lift carriage"
+          boundingObject Pose {
+            translation 0.035 0 0
+            children [
+              Box {
+                size 0.07 0.022 0.012
+              }
+            ]
+          }
+          physics Physics {
+            density -1
+            mass 0.03
+          }
+        }
+      }
+    ]
+    name "e-puck lift mount"
+    boundingObject Pose {
+      translation 0.015 0 0.025
+      children [
+        Box {
+          size 0.025 0.025 0.05
+        }
+      ]
+    }
+    physics Physics {
+      density -1
+      mass 0.02
+    }
+  }
+}

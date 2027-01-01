@@ -3,6 +3,8 @@
 EXTERNPROTO "../protos/youbot/PlateMesh.proto"
 EXTERNPROTO "../protos/ColorTile.proto"
 EXTERNPROTO "../protos/SortCube.proto"
+EXTERNPROTO "../protos/EPuckGripperLift.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2027a/projects/robots/gctronic/e-puck/protos/E-puck.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2027a/projects/robots/kuka/youbot/protos/Youbot.proto"
 
 WorldInfo {
@@ -14,8 +16,8 @@ WorldInfo {
   basicTimeStep 16
 }
 Viewpoint {
-  orientation -0.5170687741372013 0.4092682136383582 0.7517575487599172 2.0680812573121083
-  position 4.365280464493417 -2.2944866210865262 8.55702440908377
+  orientation -0.11141354852438577 0.06390900595341367 0.9917170262545919 2.107164602194787
+  position 4.893575242485223 -2.9957773666476544 1.3667395594661764
 }
 Background {
   backUrl [
@@ -48,7 +50,6 @@ Solid {
   children [
     Shape {
       appearance PBRAppearance {
-        baseColor 1 1 1
         roughness 1
       }
       geometry Box {
@@ -57,7 +58,6 @@ Solid {
     }
     Shape {
       appearance PBRAppearance {
-        emissiveColor 1 1 1
         baseColorMap ImageTexture {
           url [
             "../textures/floor_pow2_texture.png"
@@ -65,6 +65,8 @@ Solid {
           repeatS FALSE
           repeatT FALSE
         }
+        roughness 1
+        emissiveColor 1 1 1
         emissiveColorMap ImageTexture {
           url [
             "../textures/floor_pow2_texture.png"
@@ -72,7 +74,6 @@ Solid {
           repeatS FALSE
           repeatT FALSE
         }
-        roughness 1
       }
       geometry IndexedFaceSet {
         coord Coordinate {
@@ -182,7 +183,6 @@ Solid {
   children [
     Shape {
       appearance PBRAppearance {
-        baseColor 1 1 1
         roughness 0.9
       }
       geometry Box {
@@ -191,7 +191,6 @@ Solid {
     }
     Shape {
       appearance PBRAppearance {
-        emissiveColor 1 1 1
         baseColorMap ImageTexture {
           url [
             "../textures/platform_pow2.png"
@@ -199,6 +198,8 @@ Solid {
           repeatS FALSE
           repeatT FALSE
         }
+        roughness 1
+        emissiveColor 1 1 1
         emissiveColorMap ImageTexture {
           url [
             "../textures/platform_pow2.png"
@@ -206,7 +207,6 @@ Solid {
           repeatS FALSE
           repeatT FALSE
         }
-        roughness 1
       }
       geometry IndexedFaceSet {
         coord Coordinate {
@@ -240,28 +240,34 @@ Solid {
   }
 }
 SortCube {
-  hidden rotation_0 -0.5442731635857714 0.6803414544821474 -0.4908179180851616 9.065897207537933e-17
-  hidden linearVelocity_0 6.946780441041322e-19 1.7388029204832437e-18 -4.443700241368992e-17
-  hidden angularVelocity_0 -2.569960705150845e-16 0 4.5195360279948126e-17
+  hidden rotation_0 -0.5690315034878142 0.6909668256637161 -0.4458340429695845 1.011668412777368e-16
+  hidden linearVelocity_0 3.093345501496774e-17 -1.4319593579420912e-17 -4.4408920985006264e-17
+  hidden angularVelocity_0 -5.9164567891575885e-31 1.0279842820603308e-15 4.161013181841153e-17
   translation 3.7 1.585 0.044984304
   color 0.05 0.25 0.92
   name "Blue pickup cube"
 }
 SortCube {
-  hidden rotation_0 -0.7943263523543993 -0.39716317617719943 -0.4596814738970817 6.211961291809281e-17
-  translation 3.42 -1.9 0.04498430401532614
+  hidden rotation_0 -0.9346309878090032 -0.04919110462152648 -0.3522004427215855 8.359107118814125e-17
+  hidden linearVelocity_0 4.875648382165665e-18 1.353407292900547e-17 -4.440892098500627e-17
+  hidden angularVelocity_0 -5.139921410301653e-16 2.5699607051508254e-16 -2.424913491285529e-17
+  translation 3.42 -1.9 0.044984304
   color 0.08 0.68 0.2
   name "Green pickup cube"
 }
 SortCube {
-  hidden rotation_0 -0.7261803943187102 0.6777683680307951 -0.11529125814213027 8.493627397016981e-17
-  translation 2 -1.68 0.04498430401532614
+  hidden rotation_0 -0.13906450856986188 0.9734515599890268 -0.18180517817475098 5.913711802570608e-17
+  hidden linearVelocity_0 2.5360079915299772e-17 -3.3926696850290724e-18 -4.440892098500627e-17
+  hidden angularVelocity_0 0 7.70988211545248e-16 -1.0600527230648029e-17
+  translation 2 -1.68 0.044984304
   color 0.88 0.06 0.06
   name "Red pickup cube"
 }
 SortCube {
-  hidden rotation_0 0.7743910621729312 -0.5162607081152896 -0.36577775230729836 7.964846178692833e-17
-  translation 2.45 0.25 0.04498430401532614
+  hidden rotation_0 0.571761598238635 -0.4900813699188384 -0.6579581488499676 5.034189072221588e-17
+  hidden linearVelocity_0 -1.178010211981238e-18 1.0929859212310732e-18 -6.66133814775094e-17
+  hidden angularVelocity_0 2.5699607051508234e-16 -1.9721522630525295e-31 -2.2031826846136758e-17
+  translation 2.45 0.25 0.044984304
   color 1 0.78 0.02
   name "Yellow pickup cube"
 }
@@ -306,14 +312,79 @@ ColorTile {
   name "Destination sequence tile 4"
 }
 Youbot {
-  translation 0.4 1.60 0.12
-  rotation 0 0 0 0
+  hidden position_0_0 46.49457484968978
+  hidden position_0_1 42.18666339526092
+  hidden position_0_2 46.494661149730454
+  hidden position_0_3 42.18658173627844
+  hidden linearVelocity_0 0.10000026820781405 7.307948925201758e-05 6.976153403322188e-08
+  hidden angularVelocity_0 3.1983536487718256e-07 3.892735248119925e-06 5.7479069803417534e-08
+  hidden position_6_0 2.317920019716557e-06
+  hidden translation_7 0 0 0.077
+  hidden rotation_7 0 0 1 2.317885083598119e-06
+  hidden position_7_0 3.6977562501531015e-09
+  hidden linearVelocity_7 0.10000082696733259 7.320754399397514e-05 -7.588696300191197e-07
+  hidden angularVelocity_7 3.442238713243775e-07 3.902303827927311e-06 1.1609134880302111e-05
+  hidden translation_8 0.033 0 0.07
+  hidden rotation_8 0 -1 0 0
+  hidden position_8_0 -3.319488993075157e-07
+  hidden linearVelocity_8 0.100001614761861 7.338425291308053e-05 -9.440718381007048e-07
+  hidden angularVelocity_8 3.455524855094494e-07 2.979521606036347e-06 1.1609195677962352e-05
+  hidden translation_9 0 0 0.155
+  hidden rotation_9 0 0.9999999999999999 0 3.31864617039563e-07
+  hidden position_9_0 -5.439083254227615e-09
+  hidden linearVelocity_9 0.1000015477908278 7.333763405247218e-05 -9.920866154115511e-07
+  hidden angularVelocity_9 3.437479050288581e-07 4.689108873270943e-06 1.160900264148576e-05
+  hidden translation_10 0 0 0.135
+  hidden rotation_10 0 -1 0 0
+  hidden position_10_0 7.925074902425428e-11
+  hidden linearVelocity_10 0.1000022632721765 7.330680722209236e-05 -1.0373208438352741e-06
+  hidden angularVelocity_10 3.437656721462178e-07 4.6906143630515e-06 1.1608987943384105e-05
+  hidden translation_11 0 0 0.081
+  hidden rotation_11 0 0 1 0
+  hidden position_11_0 3.5431023331054344e-11
+  hidden position_11_1 1.044730935963332e-10
+  hidden linearVelocity_11 0.1000027332227066 7.327479327429216e-05 -1.048021740514892e-06
+  hidden angularVelocity_11 3.4376433538159184e-07 4.690672581122233e-06 1.1606050878195695e-05
+  hidden translation_12 0 3.5431023331054344e-11 0.09
+  hidden rotation_12 1 0 0 4.71239
+  hidden linearVelocity_12 0.10000292211741862 7.325395193339344e-05 -1.0462530440236474e-06
+  hidden angularVelocity_12 3.437600032806675e-07 4.69067573240138e-06 1.1606050381962732e-05
+  hidden translation_13 0 -1.044730935963332e-10 0.09
+  hidden rotation_13 0 -0.7071067811865476 0.7071067811865476 3.14159
+  hidden linearVelocity_13 0.10000315423226358 7.325411560692433e-05 -1.0531968605983595e-06
+  hidden angularVelocity_13 3.4376916064244583e-07 4.690675404891134e-06 1.160605128001313e-05
+  hidden translation_14 0.228 -0.158 -0.055
+  hidden rotation_14 0 -0.9999999999999999 0 3.770907607746908
+  hidden linearVelocity_14 0.10000011716596323 7.309837772599992e-05 -5.725922826009646e-07
+  hidden angularVelocity_14 -0.001461689627982143 2.0000033516725764 -8.108523618245266e-05
+  hidden translation_15 0.228 0.158 -0.055
+  hidden rotation_15 0 0.9999999999999999 0 4.487551552183403
+  hidden linearVelocity_15 0.10000009624127552 7.309832266913007e-05 -4.716487338268308e-07
+  hidden angularVelocity_15 -0.0014616891968738937 2.000003349590573 -8.109004055818603e-05
+  hidden translation_16 -0.228 -0.158 -0.055
+  hidden rotation_16 0 -1 0 3.7708213077062376
+  hidden linearVelocity_16 0.10000024033395391 7.30703992015584e-05 1.0902507169056816e-06
+  hidden angularVelocity_16 -0.0014616896361311178 2.000003363926079 -8.10847176994435e-05
+  hidden translation_17 -0.228 0.158 -0.055
+  hidden rotation_17 0 1 0 4.487469893200922
+  hidden linearVelocity_17 0.1000002194092646 7.307034400079285e-05 1.1911942678105466e-06
+  hidden angularVelocity_17 -0.0014616891940190772 2.0000033618440805 -8.108952142204387e-05
+  translation 2.6915047686319165 1.5950628450372912 0.1019377117468746
+  rotation -0.018511803614649255 0.9447307100302446 0.3273243019585969 0.0022331413859650296
   name "Robot 1 - first half - KUKA youBot"
-  controller "line_follower"
+  controller "cameratest"
   bodySlot [
     Camera {
-      translation 0.25 0 0
+      translation 0.3 0 0
+      rotation 0 1 0 1.0472
       name "front_camera"
+      fieldOfView 1.15
+      width 320
+      height 240
+    }
+    Camera {
+      translation 0.26 0 0
+      name "cube_camera"
       fieldOfView 1.15
       width 320
       height 240
@@ -327,43 +398,50 @@ Youbot {
       ]
     }
     Camera {
-      translation 0.23 0.06 -0.045
-      rotation 0 1 0 1.5708
-      name "line_left"
-      fieldOfView 0.10
-      width 1
-      height 1
-    }
-    Camera {
-      translation 0.23 0 -0.045
-      rotation 0 1 0 1.5708
-      name "line_center"
-      fieldOfView 0.10
-      width 1
-      height 1
-    }
-    Camera {
-      translation 0.23 -0.06 -0.045
-      rotation 0 1 0 1.5708
-      name "line_right"
-      fieldOfView 0.10
-      width 1
-      height 1
-    }
-    Camera {
       translation 0.18 -0.23 -0.025
       rotation 0 1 0 1.5708
       name "right_marker_sensor"
-      fieldOfView 0.10
+      fieldOfView 0.1
+      width 1
+      height 1
+    }
+    Camera {
+      translation 0.18 0.23 -0.025
+      rotation 0 1 0 1.5708
+      name "left_marker_sensor"
+      fieldOfView 0.1
       width 1
       height 1
     }
   ]
-}Youbot {
-  translation 0.75 0 0.34
-  rotation 0 0 0 0
+}
+Youbot {
+  hidden position_0_0 -1.651933189625056e-10
+  hidden position_0_1 -1.6518884745930813e-10
+  hidden position_0_2 -1.651878846579077e-10
+  hidden position_0_3 1.5525139447062857e-13
+  hidden linearVelocity_0 -3.969396461184791e-11 -3.280925328131374e-14 -3.650792697716692e-09
+  hidden angularVelocity_0 2.390816083592985e-13 1.8215849159670878e-11 -2.5962129931479663e-16
+  hidden translation_5 0.228 -0.158 -0.055
+  hidden rotation_5 0 1 0 0
+  hidden linearVelocity_5 -4.026502439376579e-11 -2.989342290751459e-14 1.7939614789240602e-07
+  hidden angularVelocity_5 6.134060988005814e-13 -8.083582981539656e-10 -3.9331865686818483e-16
+  hidden translation_6 0.228 0.158 -0.055
+  hidden rotation_6 0 1 0 0
+  hidden linearVelocity_6 -4.026447527736447e-11 -2.8459156847613776e-14 1.7939198922792331e-07
+  hidden angularVelocity_6 5.713919824477193e-13 -8.08342727714378e-10 -3.9492282291157753e-16
+  hidden translation_7 -0.228 -0.158 -0.055
+  hidden rotation_7 0 1 0 0
+  hidden linearVelocity_7 -4.026460181284018e-11 -2.8620780417304983e-14 1.794042865909935e-07
+  hidden angularVelocity_7 5.629891591771141e-13 -8.083456928190553e-10 -3.9472186721643714e-16
+  hidden translation_8 -0.228 0.158 -0.055
+  hidden rotation_8 0 1 0 0
+  hidden linearVelocity_8 -4.026376297528641e-11 -2.984197777223897e-14 1.7940012721588563e-07
+  hidden angularVelocity_8 6.050032755300592e-13 -8.083213982129695e-10 -3.9396427964726737e-16
+  translation 0.7499999999995852 -1.7706546049629128e-08 0.3225416142670152
+  rotation 0.999999999997743 8.656653936412654e-07 -1.940318977162188e-06 1.684556955517598e-07
   name "Robot 2 - raised platform - KUKA youBot"
-  controller "<extern>"
+  controller "<none>"
   bodySlot [
     Camera {
       translation 0.18 0.07 -0.025
@@ -452,4 +530,41 @@ Youbot {
     }
   ]
   numberOfArms 0
+}
+E-puck {
+  hidden position_0_0 1.1457684857469135e-11
+  hidden position_0_1 1.2653080722628729e-11
+  hidden linearVelocity_0 -6.03153590004404e-10 -2.15367849236165e-15 -4.412198710965366e-11
+  hidden angularVelocity_0 1.5997018678559406e-14 -5.672249319223808e-09 4.785415161615792e-14
+  hidden translation_1 0 0.026 0.02
+  hidden rotation_1 0 1 0 0
+  hidden linearVelocity_1 -1.1243951222418004e-09 4.2823171053576045e-11 9.260444189251424e-10
+  hidden angularVelocity_1 2.6205293770997403e-11 -6.818951566875498e-08 1.3868844760136514e-11
+  hidden translation_2 0 -0.025999999999999978 0.02
+  hidden rotation_2 0 1 0 0
+  hidden linearVelocity_2 -1.1243922460020072e-09 -4.282737913223138e-11 9.260533007096599e-10
+  hidden angularVelocity_2 -2.5877194244957917e-11 -6.818936189264577e-08 -1.3775864761958242e-11
+  hidden position_44_0 -5.88586931908855e-07
+  hidden translation_45 0 0 -5.88586931908855e-07
+  hidden rotation_45 0 0 1 0
+  hidden position_45_0 -6.165888707500197e-15
+  hidden position_45_1 -4.825319177177259e-15
+  hidden linearVelocity_45 -7.281836194719979e-10 -3.781732081287428e-15 7.126622255289771e-11
+  hidden angularVelocity_45 -1.4696242217811284e-14 -5.567180781047908e-09 4.81412295712911e-14
+  hidden translation_46 0 -6.165888707500197e-15 0
+  hidden rotation_46 0 0 1 0
+  hidden linearVelocity_46 -7.253437634026204e-10 7.094772708172222e-14 5.46979054641814e-11
+  hidden angularVelocity_46 1.3155905932955239e-11 -5.546881735289878e-09 4.859130055329285e-14
+  hidden translation_47 0 4.825319177177259e-15 0
+  hidden rotation_47 0 0 1 0
+  hidden linearVelocity_47 -7.253409190614334e-10 -6.467473320146244e-14 5.469882324891186e-11
+  hidden angularVelocity_47 -1.3107455436885462e-11 -5.546879467856049e-09 4.73793378389423e-14
+  translation 3.799996729296852 -0.9999999972445108 -1.3814353643944871e-05
+  rotation 4.351971498734392e-07 0.9999999997625096 -2.1789705856732497e-05 0.006098713701793124
+  name "E-puck with gripper and lift"
+  controller "epuck_gripper_lift"
+  turretSlot [
+    EPuckGripperLift {
+    }
+  ]
 }

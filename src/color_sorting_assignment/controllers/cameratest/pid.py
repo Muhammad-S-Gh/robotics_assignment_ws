@@ -7,7 +7,7 @@ class PID:
         self.integral = 0.0
         self.previous_error = 0.0
 
-    def update(self, error, dt):
+    def update(self, error):
         self.integral += error 
 
         derivative = (error - self.previous_error)

@@ -1,486 +1,181 @@
-import numpy as np
-import cv2
+from enum import Enum, auto
 
+import cv2
+import numpy as np
+
+from camera_perception import (
+    camera_brightness,
+    marker_turn_direction,
+    process_line_image,
+)
 from controller import Robot
 from pid import PID
+from robot_motion import MecanumDrive, millis
 
 
-# ==========================================
-# 1. ROBOT INITIALIZATION
-# ==========================================
+class ControlMode(Enum):
+    LINE_FOLLOW = auto()
+    TURN_90 = auto()
+
 
 robot = Robot()
-
-timestep = int(robot.getBasicTimeStep())
-dt = timestep / 1000.0
+webots_step_ms = int(robot.getBasicTimeStep())
 
 camera = robot.getDevice("front_camera")
-camera.enable(timestep)
+camera.enable(webots_step_ms)
+left_marker_sensor = robot.getDevice("left_marker_sensor")
+right_marker_sensor = robot.getDevice("right_marker_sensor")
+left_marker_sensor.enable(webots_step_ms)
+right_marker_sensor.enable(webots_step_ms)
 
-
-# ==========================================
-# 2. PARAMETERS
-# ==========================================
-
-# Line detection
 BLACK_THRESHOLD = 54
+MARKER_BLACK_THRESHOLD = 75
+MARKER_SIDE_MARGIN = 12
 
-# PID
 KP = 4
 KI = 0.0
 KD = 0.0
-
 MAX_OMEGA = 10
-
-# Normal movement
 FORWARD_SPEED = 0.1
 
-# Recovery
-RECOVERY_SPEED = 0.1
-RECOVERY_MIN_OMEGA = 0.6
-MAX_LOST_TIME = 30
-
-# 90-degree rotation
 TURN_ANGLE = np.pi / 2
-TURN_OMEGA = 1.5  # rad/s
-TURN_DURATION = TURN_ANGLE / TURN_OMEGA
-# ==========================================
-# 3. PID INITIALIZATION
-# ==========================================
+TURN_OMEGA = 1.8
+TURN_DURATION_MS = 3000
+PRE_TURN_DRIVE_MS = 500
 
 pid = PID(KP, KI, KD)
+motion = MecanumDrive(robot)
 
+mode = ControlMode.LINE_FOLLOW
+turn_direction = -1
+marker_turn_armed = True
+lost_since = None
+last_marker_debug_ms = -1000
+last_camera_debug_ms = -1000
 
-# ==========================================
-# 4. MECANUM WHEEL INITIALIZATION
-# ==========================================
+print(
+    f"[START] basic time step={webots_step_ms} ms, "
+    f"pre-turn drive={PRE_TURN_DRIVE_MS} ms, "
+    f"turn duration={TURN_DURATION_MS} ms, omega={TURN_OMEGA} rad/s",
+    flush=True,
+)
+if TURN_DURATION_MS < webots_step_ms:
+    print(
+        "[START][WARNING] turn duration is shorter than one Webots step; "
+        "the turn command may only run for one step.",
+        flush=True,
+    )
 
-wheel_names = [
-    "wheel1",
-    "wheel2",
-    "wheel3",
-    "wheel4"
-]
-
-wheels = [robot.getDevice(name) for name in wheel_names]
-
-for wheel in wheels:
-    wheel.setPosition(float('inf'))
-    wheel.setVelocity(0.0)
-
-
-WHEEL_RADIUS = 0.05
-K = 0.386
-MAX_WHEEL_SPEED = 14.0
-
-
-def drive(vx, vy, omega):
-
-    # Calculate wheel speeds
-    speeds = [
-        (vx - vy - K * omega) / WHEEL_RADIUS,
-        (vx + vy + K * omega) / WHEEL_RADIUS,
-        (vx + vy - K * omega) / WHEEL_RADIUS,
-        (vx - vy + K * omega) / WHEEL_RADIUS
-    ]
-
-    max_speed = max(abs(s) for s in speeds)
-
-    if max_speed > MAX_WHEEL_SPEED:
-
-        # Preserve rotation first
-        rotation_speeds = [
-            -K * omega / WHEEL_RADIUS,
-             K * omega / WHEEL_RADIUS,
-            -K * omega / WHEEL_RADIUS,
-             K * omega / WHEEL_RADIUS
-        ]
-
-        translation_speeds = [
-            (vx - vy) / WHEEL_RADIUS,
-            (vx + vy) / WHEEL_RADIUS,
-            (vx + vy) / WHEEL_RADIUS,
-            (vx - vy) / WHEEL_RADIUS
-        ]
-
-        max_rotation = max(abs(s) for s in rotation_speeds)
-
-        if max_rotation >= MAX_WHEEL_SPEED:
-            scale = MAX_WHEEL_SPEED / max_rotation
-            speeds = [s * scale for s in rotation_speeds]
-
-        else:
-            remaining = MAX_WHEEL_SPEED - max_rotation
-
-            max_translation = max(abs(s) for s in translation_speeds)
-
-            scale = min(1.0, remaining / max_translation) if max_translation > 0 else 0.0
-
-            speeds = [
-                r + t * scale
-                for r, t in zip(rotation_speeds, translation_speeds)
-            ]
-
-    for wheel, speed in zip(wheels, speeds):
-        wheel.setVelocity(speed)
-
-
-def turn_90(direction=1):
-
-    """
-    direction =  1 : turn left (CCW)
-    direction = -1 : turn right (CW)
-    """
-
-    elapsed = 0.0
-
-    while elapsed < TURN_DURATION:
-
-        if robot.step(timestep) == -1:
-            return
-
-        drive(0.0, 0.0, direction * TURN_OMEGA)
-
-        elapsed += dt
-
-    drive(0.0, 0.0, 0.0)
-
-# ==========================================
-# 5. LINE POSITION DETECTION
-# ==========================================
-
-def get_line_x(mask, y, band=3):
-
-    centers = []
-
-    for row in range(
-        max(0, y - band),
-        min(mask.shape[0], y + band + 1)
-    ):
-
-        xs = np.where(mask[row] > 0)[0]
-
-        if len(xs) < 2:
+while robot.step(webots_step_ms) != -1:
+    match mode:
+        case ControlMode.TURN_90:
+            if not motion.drive_straight_for(
+                robot,
+                FORWARD_SPEED,
+                PRE_TURN_DRIVE_MS,
+            ):
+                break
+            if not motion.turn_90(
+                robot,
+                -turn_direction,
+                TURN_OMEGA,
+                TURN_DURATION_MS,
+            ):
+                break
+            mode = ControlMode.LINE_FOLLOW
+            pid.integral = 0.0
+            pid.previous_error = 0.0
+            lost_since = None
             continue
 
-        # Separate disconnected segments
-        splits = np.where(np.diff(xs) > 1)[0] + 1
-        segments = np.split(xs, splits)
+        case ControlMode.LINE_FOLLOW:
+            image = camera.getImage()
+            if image is None:
+                now_ms = millis(robot)
+                if now_ms - last_camera_debug_ms >= 1000:
+                    print("[CAMERA] front camera image unavailable.", flush=True)
+                    last_camera_debug_ms = now_ms
+                motion.stop()
+                continue
 
-        # Select the widest segment
-        longest = max(segments, key=len)
+            left_brightness = camera_brightness(left_marker_sensor)
+            right_brightness = camera_brightness(right_marker_sensor)
+            marker_direction = marker_turn_direction(
+                left_brightness,
+                right_brightness,
+                MARKER_BLACK_THRESHOLD,
+                MARKER_SIDE_MARGIN,
+            )
+            now_ms = millis(robot)
+            if now_ms - last_marker_debug_ms >= 1000:
+                print(
+                    f"[MARKER] left={left_brightness} "
+                    f"right={right_brightness} direction={marker_direction} "
+                    f"armed={marker_turn_armed}",
+                    flush=True,
+                )
+                last_marker_debug_ms = now_ms
 
-        if len(longest) >= 2:
-            center = (longest[0] + longest[-1]) / 2
-            centers.append(center)
-
-    if not centers:
-        return None
-
-    return int(np.median(centers))
-
-
-# ==========================================
-# 6. RECOVERY VARIABLES
-# ==========================================
-
-last_error = 0.0
-last_omega = 0.0
-
-# Last known turning direction:
-# +1 = positive omega
-# -1 = negative omega
-#  0 = unknown
-last_turn_direction = 0
-
-lost_time = 0.0
-
-
-# ==========================================
-# 7. MAIN LOOP
-# ==========================================
-
-while robot.step(timestep) != -1:
-
-    image = camera.getImage()
-
-    if image is None:
-        drive(0.0, 0.0, 0.0)
-        continue
-
-    width = camera.getWidth()
-    height = camera.getHeight()
-
-    # Convert Webots image to OpenCV
-    frame = np.frombuffer(
-        image,
-        dtype=np.uint8
-    ).reshape((height, width, 4))
-
-    frame = cv2.cvtColor(
-        frame,
-        cv2.COLOR_BGRA2BGR
-    )
-
-
-    # ======================================
-    # 8. BLACK LINE MASK
-    # ======================================
-
-    gray = cv2.cvtColor(
-        frame,
-        cv2.COLOR_BGR2GRAY
-    )
-
-    blurred = cv2.GaussianBlur(
-        gray,
-        (5, 5),
-        0
-    )
-
-    _, mask = cv2.threshold(
-        blurred,
-        BLACK_THRESHOLD,
-        255,
-        cv2.THRESH_BINARY_INV
-    )
-
-    kernel = np.ones((3, 3), np.uint8)
-
-    mask = cv2.erode(
-        mask,
-        kernel,
-        iterations=1
-    )
-
-    mask = cv2.dilate(
-        mask,
-        kernel,
-        iterations=2
-    )
-
-
-    # ======================================
-    # 9. MULTI-POINT TRACKING
-    # ======================================
-
-    result = frame.copy()
-
-    near_y = int(height * 0.85)
-    middle_y = int(height * 0.60)
-    far_y = int(height * 0.35)
-
-    near_x = get_line_x(mask, near_y)
-    middle_x = get_line_x(mask, middle_y)
-    far_x = get_line_x(mask, far_y)
-
-    # Draw scanlines
-    for y in [near_y, middle_y, far_y]:
-
-        cv2.line(
-            result,
-            (0, y),
-            (width, y),
-            (255, 0, 0),
-            1
-        )
-
-    # Draw detected points
-    points = [
-        (near_x, near_y, (0, 0, 255)),
-        (middle_x, middle_y, (0, 255, 0)),
-        (far_x, far_y, (255, 0, 255))
-    ]
-
-    for x, y, color in points:
-
-        if x is not None:
-
-            cv2.circle(
-                result,
-                (x, y),
-                5,
-                color,
-                -1
+            markers_clear = (
+                left_brightness is not None and
+                right_brightness is not None and
+                left_brightness > MARKER_BLACK_THRESHOLD and
+                right_brightness > MARKER_BLACK_THRESHOLD
             )
 
+            if marker_direction and marker_turn_armed:
+                print(
+                    f"[MARKER] detected turn direction={marker_direction}; "
+                    f"left={left_brightness}, right={right_brightness}",
+                    flush=True,
+                )
+                motion.stop()
+                mode = ControlMode.TURN_90
+                turn_direction = marker_direction
+                marker_turn_armed = False
+                continue
+            if markers_clear:
+                marker_turn_armed = True
 
-
-# ======================================
-# 10. CALCULATE ANTICIPATORY ERROR
-# ======================================
-
-    line_detected = False
-
-    center = width / 2
-
-    if near_x is not None or middle_x is not None:
-
-        # Normalize each point relative to image center
-        near_error = (
-            (near_x - center) / center
-            if near_x is not None else None
-        )
-
-        middle_error = (
-            (middle_x - center) / center
-            if middle_x is not None else None
-        )
-
-        far_error = (
-            (far_x - center) / center
-            if far_x is not None else None
-        )
-
-        # Give more importance to the far point
-        if near_error is not None and middle_error is not None and far_error is not None:
-
-            position_error = (
-                0.15 * near_error +
-                0.30 * middle_error +
-                0.55 * far_error
+            result, error = process_line_image(
+                camera,
+                image,
+                BLACK_THRESHOLD,
             )
 
-            # Detect curvature using all three points
-            curvature_error = (
-                far_x - 2 * middle_x + near_x
-            ) / center
-
-            # Amplify the curve response
-            error = position_error + 0.5 * curvature_error
-
-        elif near_error is not None and middle_error is not None:
-
-            error = 0.4 * near_error + 0.6 * middle_error
-
-        elif middle_error is not None and far_error is not None:
-
-            error = 0.3 * middle_error + 0.7 * far_error
-
-        else:
-
-            error = near_error if near_error is not None else middle_error
-
-        error = np.clip(error, -1.0, 1.0)
-
-        line_detected = True
-
-
-        # ==================================
-        # 11. NORMAL PID CONTROL
-        # ==================================
-
-        omega = pid.update(error, dt)
-
-        omega = np.clip(
-            omega,
-            -MAX_OMEGA,
-            MAX_OMEGA
-        )
-        omega *= 3
-        drive(
-            FORWARD_SPEED,
-            0.0,
-            omega
-        )
-
-        # Save tracking information
-        last_error = error
-        last_omega = omega
-
-        if abs(omega) > 0.08:
-            last_turn_direction = (
-                1 if omega > 0 else -1
-            )
-
-        lost_time = 0.0
-        line_detected = True
-
-        cv2.putText(
-            result,
-            f"TRACKING | Error: {error:.2f} | Omega: {omega:.2f}",
-            (10, 25),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.5,
-            (0, 255, 0),
-            1
-        )
-
-
-    # ======================================
-    # 12. LINE-LOSS RECOVERY
-    # ======================================
-
-    if not line_detected:
-
-        lost_time += dt
-
-        if lost_time <= MAX_LOST_TIME:
-
-            # Continue using the last steering command
-            recovery_omega = last_omega
-
-            # Ensure sufficient turning force
-            if abs(recovery_omega) < RECOVERY_MIN_OMEGA:
-
-                recovery_omega = (
-                    last_turn_direction * RECOVERY_MIN_OMEGA
+            if error is not None:
+                omega = pid.update(error)
+                omega = np.clip(omega, -MAX_OMEGA, MAX_OMEGA)
+                omega *= 3
+                motion.drive(FORWARD_SPEED, 0.0, omega)
+                lost_since = None
+                cv2.putText(
+                    result,
+                    f"TRACKING | Error: {error:.2f} | Omega: {omega:.2f}",
+                    (10, 25),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.5,
+                    (0, 255, 0),
+                    1,
+                )
+            else:
+                # motion.stop()
+                cv2.putText(
+                    result,
+                    "LINE LOST - STOPPED",
+                    (10, 25),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.6,
+                    (0, 0, 255),
+                    2,
                 )
 
-            recovery_omega = np.clip(
-                recovery_omega,
-                -MAX_OMEGA,
-                MAX_OMEGA
-            )
-            recovery_omega *= 3
-            drive(
-                RECOVERY_SPEED,
-                0.0,
-                recovery_omega
-            )
+            cv2.imshow("Line Tracking", result)
+            cv2.waitKey(1)
 
-            cv2.putText(
-                result,
-                f"RECOVERING | Time: {lost_time:.2f}s",
-                (10, 25),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                0.6,
-                (0, 165, 255),
-                2
-            )
+        case _:
+            # motion.stop()
+            raise RuntimeError(f"Unknown control mode: {mode!r}")
 
-        else:
-
-            # Stop after timeout
-            drive(0.0, 0.0, 0.0)
-
-            cv2.putText(
-                result,
-                "LINE LOST - STOPPED",
-                (10, 25),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                0.6,
-                (0, 0, 255),
-                2
-            )
-
-
-    # ======================================
-    # 13. DISPLAY
-    # ======================================
-
-    cv2.imshow(
-        "Line Tracking",
-        result
-    )
-
-    cv2.waitKey(1)
-
-
-# ==========================================
-# 14. CLEANUP
-# ==========================================
-
-drive(0.0, 0.0, 0.0)
-
+motion.stop()
 cv2.destroyAllWindows()
