@@ -1,10 +1,10 @@
 #VRML_SIM R2027a utf8
 
 EXTERNPROTO "../protos/CustomRobot.proto"
-EXTERNPROTO "../protos/youbot/PlateMesh.proto"
+EXTERNPROTO "../protos/CustomPlatformRobot.proto"
+EXTERNPROTO "../protos/LandingTile.proto"
 EXTERNPROTO "../protos/ColorTile.proto"
 EXTERNPROTO "../protos/SortCube.proto"
-EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2027a/projects/robots/kuka/youbot/protos/Youbot.proto"
 
 WorldInfo {
   info [
@@ -53,7 +53,7 @@ Solid {
         roughness 1
       }
       geometry Box {
-        size 9.8 4.2 0.098
+        size 9.8 4.6 0.098
       }
     }
     Shape {
@@ -61,14 +61,14 @@ Solid {
         emissiveColor 1 1 1
         baseColorMap ImageTexture {
           url [
-            "../textures/floor_pow2_texture.png"
+            "../textures/floor_pow2.jpeg"
           ]
           repeatS FALSE
           repeatT FALSE
         }
         emissiveColorMap ImageTexture {
           url [
-            "../textures/floor_pow2_texture.png"
+            "../textures/floor_pow2.jpeg"
           ]
           repeatS FALSE
           repeatT FALSE
@@ -103,7 +103,7 @@ Solid {
   ]
   name "Arena field"
   boundingObject Box {
-    size 9.8 4.2 0.1
+    size 9.8 4.6 0.1
   }
 }
 Solid {
@@ -115,13 +115,13 @@ Solid {
         roughness 1
       }
       geometry Box {
-        size 0.08 4.36 0.32
+        size 0.08 4.76 0.32
       }
     }
   ]
   name "Left boundary wall"
   boundingObject Box {
-    size 0.08 4.36 0.32
+    size 0.08 4.76 0.32
   }
 }
 Solid {
@@ -133,17 +133,17 @@ Solid {
         roughness 1
       }
       geometry Box {
-        size 0.08 4.36 0.32
+        size 0.08 4.76 0.32
       }
     }
   ]
   name "Right boundary wall"
   boundingObject Box {
-    size 0.08 4.36 0.32
+    size 0.08 4.76 0.32
   }
 }
 Solid {
-  translation 0 -2.14 0.16
+  translation 0 -2.34 0.16
   children [
     Shape {
       appearance PBRAppearance {
@@ -161,7 +161,7 @@ Solid {
   }
 }
 Solid {
-  translation 0 2.14 0.16
+  translation 0 2.34 0.16
   children [
     Shape {
       appearance PBRAppearance {
@@ -187,7 +187,7 @@ Solid {
         roughness 0.9
       }
       geometry Box {
-        size 2 2 0.22
+        size 2.2 2 0.22
       }
     }
     Shape {
@@ -212,10 +212,10 @@ Solid {
       geometry IndexedFaceSet {
         coord Coordinate {
           point [
-            -1 -1 0.111
-            1 -1 0.111
-            1 1 0.111
-            -1 1 0.111
+            -1.1 -1 0.111
+            1.1 -1 0.111
+            1.1 1 0.111
+            -1.1 1 0.111
           ]
         }
         texCoord TextureCoordinate {
@@ -234,29 +234,116 @@ Solid {
         ]
       }
     }
+    Pose {
+      translation 0 0 0.112
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.01 0.01 0.01
+            emissiveColor 0.005 0.005 0.005
+            roughness 1
+          }
+          geometry Box {
+            size 2.1 0.045 0.001
+          }
+        }
+      ]
+    }
   ]
   name "Raised center platform"
   boundingObject Box {
-    size 2 2 0.22
+    size 2.2 2 0.22
+  }
+}
+Solid {
+  translation 1.12 0 0.28
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.36 0.39 0.42
+        roughness 1
+      }
+      geometry Box {
+        size 0.04 2.04 0.12
+      }
+    }
+  ]
+  name "Platform east safety fence"
+  boundingObject Box {
+    size 0.04 2.04 0.12
+  }
+}
+Solid {
+  translation -1.12 0 0.28
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.36 0.39 0.42
+        roughness 1
+      }
+      geometry Box {
+        size 0.04 2.04 0.12
+      }
+    }
+  ]
+  name "Platform west safety fence"
+  boundingObject Box {
+    size 0.04 2.04 0.12
+  }
+}
+Solid {
+  translation 0 1.02 0.28
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.36 0.39 0.42
+        roughness 1
+      }
+      geometry Box {
+        size 2.24 0.04 0.12
+      }
+    }
+  ]
+  name "Platform north safety fence"
+  boundingObject Box {
+    size 2.24 0.04 0.12
+  }
+}
+Solid {
+  translation 0 -1.02 0.28
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0.36 0.39 0.42
+        roughness 1
+      }
+      geometry Box {
+        size 2.24 0.04 0.12
+      }
+    }
+  ]
+  name "Platform south safety fence"
+  boundingObject Box {
+    size 2.24 0.04 0.12
   }
 }
 SortCube {
-  translation 3.7 1.585 0.045
+  translation 4.1 1.575 0.045
   color 0.05 0.25 0.92
   name "Blue pickup cube"
 }
 SortCube {
-  translation 3.42 -1.9 0.045
+  translation 3.42 -2.2 0.045
   color 0.08 0.68 0.2
   name "Green pickup cube"
 }
 SortCube {
-  translation 2.0 -1.68 0.045
+  translation 2.0 -1.8 0.045
   color 0.88 0.06 0.06
   name "Red pickup cube"
 }
 SortCube {
-  translation 2.45 0.25 0.045
+  translation 2.45 0.5 0.045
   color 1 0.78 0.02
   name "Yellow pickup cube"
 }
@@ -300,108 +387,37 @@ ColorTile {
   color 0.88 0.06 0.06
   name "Destination sequence tile 4"
 }
+
+# Destination Landing pads
+LandingTile {
+  translation -2.5 1.25 0
+  color 1 0.78 0.02
+  name "Destination yellow"
+}
+LandingTile {
+  translation -3 1.25 0
+  color 0.88 0.06 0.06
+  name "Destination red"
+}
+LandingTile {
+  translation -3.5 1.25 0
+  color 0.08 0.68 0.2
+  name "Destination green"
+}
+LandingTile {
+  translation -4 1.25 0
+  color 0.05 0.25 0.92
+  name "Destination landing blue"
+}
+
 CustomRobot {
   translation 0.4 1.60 0.12
   rotation 0 0 1 0
   name "Robot 1 - Custom Differential Robot"
   controller "line_follower"
 }
-Youbot {
+CustomPlatformRobot {
   translation 0.75 0 0.34
-  name "Robot 2 - raised platform - KUKA youBot"
+  name "Robot 2 - raised platform - Custom platform robot"
   controller "<extern>"
-  numberOfArms 0
-  bodySlot [
-  Camera {
-    translation 0.18 0.07 -0.025
-    rotation 0 1 0 -1.5708
-    name "line_left"
-    fieldOfView 0.10
-    width 1
-    height 1
-  }
-
-  Camera {
-    translation 0.18 0 -0.025
-    name "line_center"
-    fieldOfView 0.10
-    width 1
-    height 1
-  }
-
-  Camera {
-    translation 0.18 -0.07 -0.025
-    rotation 0 1 0 1.5708
-    name "line_right"
-    fieldOfView 0.10
-    width 1
-    height 1
-  }
-  # Second KUKA cargo plate
-Solid {
-  translation 0.155 0 0
-  rotation 0 0 1 3.14159
-
-  children [
-    PlateMesh {
-    }
-  ]
-
-  name "second plate"
-
-  boundingObject Group {
-    children [
-      Pose {
-        translation 0.008 0 0.045
-        children [
-          Box {
-            size 0.25 0.17 0.007
-          }
-        ]
-      }
-      Pose {
-        translation -0.015 0.112 0.045
-        rotation 0 0 1 -0.13
-        children [
-          Box {
-            size 0.17 0.08 0.007
-          }
-        ]
-      }
-      Pose {
-        translation -0.015 -0.112 0.045
-        rotation 0 0 1 0.13
-        children [
-          Box {
-            size 0.17 0.08 0.007
-          }
-        ]
-      }
-      Pose {
-        translation 0.076 0.084 0.045
-        rotation 0 0 1 0.81
-        children [
-          Box {
-            size 0.08 0.08 0.007
-          }
-        ]
-      }
-      Pose {
-        translation 0.076 -0.084 0.045
-        rotation 0 0 1 -0.81
-        children [
-          Box {
-            size 0.08 0.08 0.007
-          }
-        ]
-      }
-    ]
-  }
-
-  physics Physics {
-    density -1
-    mass 0.5
-  }
-}
-]
 }

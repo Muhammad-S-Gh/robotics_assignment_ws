@@ -1,0 +1,20 @@
+#VRML_SIM R2023b utf8
+
+PROTO LandingTile [
+  field SFVec3f translation 0 0 0.006
+  field SFColor color 1 0 0
+  field SFString name "Color tile"
+]
+{
+  Solid {
+    translation IS translation
+    name IS name
+    children [
+      Shape {
+        appearance PBRAppearance { baseColor IS color roughness 1 metalness 0 }
+        geometry Box { size 0.3 0.3 0.012 }
+      }
+    ]
+    boundingObject Box { size 0.3 0.3 0.012 }
+  }
+}

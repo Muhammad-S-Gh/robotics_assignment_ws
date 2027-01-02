@@ -30,7 +30,7 @@ try:
             env["WEBOTS_HOME"] = str(webots_home)
             controllers.append(subprocess.Popen([
                 str(external_launcher), "--port=1235",
-                "--robot-name=Robot 2 - raised platform - KUKA youBot",
+                "--robot-name=Robot 2 - raised platform - Custom platform robot",
                 "--stdout-redirect", "--stderr-redirect", str(robot2_controller),
             ], env=env))
             pending_url = None

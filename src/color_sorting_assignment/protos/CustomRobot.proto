@@ -265,6 +265,14 @@ PROTO CustomRobot [
         height 240
       }
 
+      GPS {
+        name "mission_gps"
+      }
+
+      InertialUnit {
+        name "mission_imu"
+      }
+
       # Front proximity sensor, facing forward (+X).
       DistanceSensor {
         translation 0.29 0 -0.045
@@ -283,9 +291,11 @@ PROTO CustomRobot [
         rotation 0 1 0 1.5708
         name "line_left"
         type "infra-red"
+        numberOfRays 5
+        aperture 0.8
         lookupTable [
           0 1000 0
-          0.02 0 0
+          0.04 0 0
         ]
       }
 
@@ -294,9 +304,11 @@ PROTO CustomRobot [
         rotation 0 1 0 1.5708
         name "line_center"
         type "infra-red"
+        numberOfRays 5
+        aperture 0.8
         lookupTable [
           0 1000 0
-          0.02 0 0
+          0.04 0 0
         ]
       }
 
@@ -305,34 +317,31 @@ PROTO CustomRobot [
         rotation 0 1 0 1.5708
         name "line_right"
         type "infra-red"
+        numberOfRays 5
+        aperture 0.8
         lookupTable [
           0 1000 0
-          0.02 0 0
+          0.04 0 0
         ]
       }
 
-      # Right-side downward-facing marker sensor
-      DistanceSensor {
-        translation 0.12 -0.175 -0.105
+      # Side cameras read sequence tiles and detect line intersections.
+      Camera {
+        translation 0.12 -0.22 -0.08
         rotation 0 1 0 1.5708
         name "right_marker_sensor"
-        type "infra-red"
-        lookupTable [
-          0 1000 0
-          0.02 0 0
-        ]
+        fieldOfView 0.4
+        width 32
+        height 32
       }
 
-      # Left-side downward-facing marker sensor
-      DistanceSensor {
-        translation 0.12 0.175 -0.105
+      Camera {
+        translation 0.12 0.22 -0.08
         rotation 0 1 0 1.5708
         name "left_marker_sensor"
-        type "infra-red"
-        lookupTable [
-          0 1000 0
-          0.02 0 0
-        ]
+        fieldOfView 0.4
+        width 32
+        height 32
       }
 
       # Vertical elevator and cube gripper.
@@ -347,7 +356,7 @@ PROTO CustomRobot [
               LinearMotor {
                 name "lift_motor"
                 minPosition -0.08
-                maxPosition 0.12
+                maxPosition 0.42
                 maxVelocity 0.08
                 maxForce 30
               }
@@ -359,25 +368,9 @@ PROTO CustomRobot [
               translation 0 0 0
               name "gripper_lift"
               children [
-                # Horizontal plate that supports the cube.
-                Pose {
-                  translation -0.025 0 0.08
-                  children [
-                    Shape {
-                      appearance PBRAppearance {
-                        baseColor 0.22 0.24 0.27
-                        roughness 0.8
-                      }
-                      geometry Box {
-                        size 0.04 0.17 0.014
-                      }
-                    }
-                  ]
-                }
-
                 # Left jaw, moves inward along -Y.
                 Pose {
-                  translation 0.13 0.075 0.045
+                  translation 0.19 0.075 0.07
                   children [
                     SliderJoint {
                       jointParameters JointParameters {
@@ -387,7 +380,7 @@ PROTO CustomRobot [
                         LinearMotor {
                           name "left_gripper_motor"
                           minPosition 0
-                          maxPosition 0.055
+                          maxPosition 0.065
                           maxVelocity 0.04
                           maxForce 20
                         }
@@ -405,12 +398,12 @@ PROTO CustomRobot [
                               roughness 0.9
                             }
                             geometry Box {
-                              size 0.12 0.018 0.065
+                              size 0.18 0.018 0.095
                             }
                           }
                         ]
                         boundingObject Box {
-                          size 0.12 0.018 0.065
+                          size 0.18 0.018 0.095
                         }
                         physics Physics {
                           density -1
@@ -423,7 +416,7 @@ PROTO CustomRobot [
 
                 # Right jaw, moves inward along +Y.
                 Pose {
-                  translation 0.13 -0.075 0.045
+                  translation 0.19 -0.075 0.07
                   children [
                     SliderJoint {
                       jointParameters JointParameters {
@@ -433,7 +426,7 @@ PROTO CustomRobot [
                         LinearMotor {
                           name "right_gripper_motor"
                           minPosition 0
-                          maxPosition 0.055
+                          maxPosition 0.065
                           maxVelocity 0.04
                           maxForce 20
                         }
@@ -451,12 +444,12 @@ PROTO CustomRobot [
                               roughness 0.9
                             }
                             geometry Box {
-                              size 0.12 0.018 0.065
+                              size 0.18 0.018 0.095
                             }
                           }
                         ]
                         boundingObject Box {
-                          size 0.12 0.018 0.065
+                          size 0.18 0.018 0.095
                         }
                         physics Physics {
                           density -1
@@ -467,17 +460,16 @@ PROTO CustomRobot [
                   ]
                 }
               ]
-              boundingObject Pose {
-                translation -0.025 0 0.08
-                children [
-                  Box {
-                    size 0.04 0.17 0.14
-                  }
-                ]
-              }
               physics Physics {
                 density -1
                 mass 0.22
+                centerOfMass [
+                  0 0 0
+                ]
+                inertiaMatrix [
+                  0.00023 0.00023 0.00037
+                  0 0 0
+                ]
               }
             }
           }
