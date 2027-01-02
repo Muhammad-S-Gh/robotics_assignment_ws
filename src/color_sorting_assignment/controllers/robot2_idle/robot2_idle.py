@@ -51,7 +51,9 @@ wheel_radius = 0.075
 half_track = 0.205
 transfer_speed = 0.10
 turn_speed = 0.45
+turn_angle = pi * 300.0 / 180.0
 fence_detection_level = 650.0
+fence_backoff_distance = 0.2
 line_light_level = 420.0
 line_dark_level = 100.0
 line_min_strength = 0.32
@@ -138,6 +140,14 @@ def rotation_since_start():
         2.0 * half_track)
 
 
+def distance_since_start():
+    deltas = [
+        encoder.getValue() - start
+        for encoder, start in zip(encoders, turn_start_encoders)
+    ]
+    return abs(sum(deltas) / len(deltas) * wheel_radius)
+
+
 def begin_turn(next_state):
     global state, turn_start_encoders, line_last_error, line_integral_error
     turn_start_encoders = encoder_values()
@@ -163,21 +173,28 @@ while robot.step(time_step) != -1:
             print("Cube received for west transfer:", active_color, flush=True)
         elif command.startswith("HANDOFF:") and side == "EAST" and state == "idle":
             active_color = command.split(":", 1)[1]
-            begin_turn("turning_west")
-            print("Rotating 180 degrees with", active_color, flush=True)
+            begin_turn("backing_away_west")
+            print("Backing away from east fence before turn with",
+                  active_color, flush=True)
         elif command == "RETURN" and side == "WEST" and state == "idle":
             begin_turn("turning_east")
             print("Rotating back toward the east side", flush=True)
 
-    if state == "turning_west":
+    if state == "backing_away_west":
+        drive_x(-transfer_speed)
+        if distance_since_start() >= fence_backoff_distance:
+            stop()
+            begin_turn("turning_west")
+            print("Clear of east fence; rotating 180 degrees", flush=True)
+    elif state == "turning_west":
         drive_rotation(turn_speed)
-        if abs(rotation_since_start()) >= pi:
+        if abs(rotation_since_start()) >= turn_angle:
             stop()
             state = "moving_west"
             print("Robot 2 facing west; crossing the platform", flush=True)
     elif state == "turning_east":
         drive_rotation(turn_speed)
-        if abs(rotation_since_start()) >= pi:
+        if abs(rotation_since_start()) >= turn_angle:
             stop()
             state = "moving_east"
             print("Robot 2 facing east; returning across the platform", flush=True)

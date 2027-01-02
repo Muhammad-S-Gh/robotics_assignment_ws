@@ -370,7 +370,7 @@ PROTO CustomRobot [
               children [
                 # Left jaw, moves inward along -Y.
                 Pose {
-                  translation 0.19 0.075 0.07
+                  translation 0.19 0.205 0.07
                   children [
                     SliderJoint {
                       jointParameters JointParameters {
@@ -380,7 +380,7 @@ PROTO CustomRobot [
                         LinearMotor {
                           name "left_gripper_motor"
                           minPosition 0
-                          maxPosition 0.065
+                          maxPosition 0.185
                           maxVelocity 0.04
                           maxForce 20
                         }
@@ -416,7 +416,7 @@ PROTO CustomRobot [
 
                 # Right jaw, moves inward along +Y.
                 Pose {
-                  translation 0.19 -0.075 0.07
+                  translation 0.19 -0.205 0.07
                   children [
                     SliderJoint {
                       jointParameters JointParameters {
@@ -426,7 +426,7 @@ PROTO CustomRobot [
                         LinearMotor {
                           name "right_gripper_motor"
                           minPosition 0
-                          maxPosition 0.065
+                          maxPosition 0.185
                           maxVelocity 0.04
                           maxForce 20
                         }

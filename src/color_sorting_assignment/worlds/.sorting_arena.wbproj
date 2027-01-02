@@ -1,11 +1,16 @@
 Webots Project File version R2027a
-perspectives: 000000ff00000000fd00000002000000010000011c00000275fc0200000001fb0000001400540065007800740045006400690074006f00720100000019000002750000003f00ffffff00000003000006ab000000d9fc0100000001fb0000001a0043006f006e0073006f006c00650041006c006c0041006c006c0100000000000006ab0000006900ffffff0000058d0000027500000001000000020000000100000008fc00000000
-simulationViewPerspectives: 000000ff0000000100000002000001000000048d0100000002010000000100
-sceneTreePerspectives: 000000ff00000001000000030000001e00000238000000fa0100000002010000000200
+perspectives: 000000ff00000000fd00000002000000010000011c00000244fc0200000001fb0000001400540065007800740045006400690074006f00720100000017000002440000003f00ffffff00000003000007800000017ffc0100000001fb0000001a0043006f006e0073006f006c00650041006c006c0041006c006c0100000000000007800000006900ffffff000006620000024400000001000000020000000100000008fc00000000
+simulationViewPerspectives: 000000ff0000000100000002000001430000051d0100000002010000000100
+sceneTreePerspectives: 000000ff00000001000000030000001d000000c0000000fa0100000002010000000200
 maximizedDockId: -1
 centralWidgetVisible: 1
 orthographicViewHeight: 1
 textFiles: -1
+globalOptionalRendering: DistanceSensorRays::CameraFrustums
 consoles: Console:All:All
-renderingDevicePerspectives: Robot 1 - first half:top camera;1;1;0;0
-renderingDevicePerspectives: Robot 2 - raised platform:top camera;1;1;0;0
+renderingDevicePerspectives: Robot 1 - Custom Differential Robot:front_camera;1;1;0;0.0557691
+renderingDevicePerspectives: Robot 1 - Custom Differential Robot:left_marker_sensor;1;1;0;0
+renderingDevicePerspectives: Robot 1 - Custom Differential Robot:right_marker_sensor;1;1;0;0
+renderingDevicePerspectives: Robot 2 - raised platform - KUKA youBot:line_center;1;32;0;0
+renderingDevicePerspectives: Robot 2 - raised platform - KUKA youBot:line_left;1;32;0;0
+renderingDevicePerspectives: Robot 2 - raised platform - KUKA youBot:line_right;1;99;0;0

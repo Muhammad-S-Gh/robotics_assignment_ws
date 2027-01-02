@@ -1,13 +1,13 @@
 """PID line follower and two-robot cube relay controller."""
 from collections import Counter
-from math import atan2, cos, hypot, pi, sin
+from math import atan2, cos, hypot, pi, sin, tan
 
 import rclpy
 from controller import Robot
 from rclpy.node import Node
 from std_msgs.msg import String
 
-
+drove = False
 class RobotLink(Node):
     def __init__(self):
         super().__init__("line_follower")
@@ -186,9 +186,24 @@ interaction_retry_after = 0.0
 last_status_report = 0.0
 robot2_x = 0.75
 robot2_y = 0.0
+handoff_shift_target_y = robot2_y
+handoff_shift_direction = 1.0
+handoff_shift_yaw = pi / 2
+handoff_shift_turn_angle = pi * 20.0 / 180.0
+retrieval_shift_target_y = 0.0
+retrieval_shift_direction = 1.0
+retrieval_shift_turn_angle = pi * 2.0 / 180.0
+retrieval_shift_yaw = retrieval_shift_turn_angle
+retrieval_shift_final_y = 0.0
+retrieval_turn_staging_clearance = 0.10
 gripper_forward_offset = 0.475
 robot2_east_handoff_offset = 0.69
+robot2_east_handoff_y_offset = 0.01
+handoff_shift_tolerance = 0.015
 robot2_west_retrieval_offset = -0.69
+robot2_west_retrieval_y_offset = 0.074
+retrieval_turnback_y_drift = 0.03
+retrieval_shift_tolerance = 0.05
 destination_pad_locations = {
     "yellow": (-2.5, 1.25),
     "red": (-3.0, 1.25),
@@ -198,7 +213,7 @@ destination_pad_locations = {
 cube_locations = {
     "blue": (4.1, 1.575),
     "green": (3.42, -2.2),
-    "red": (2.0, -2.0),
+    "red": (2.0, -1.8),
     "yellow": (2.45, 0.5),
 }
 
@@ -265,13 +280,22 @@ def drive_to_transfer_x(target_x, target_yaw, gps_values, current_yaw):
         if abs(heading_error) > 0.08:
             drive(0.0, max(-0.45, min(0.45, heading_error * 1.2)))
         else:
-            drive(min(0.10, max(0.02, abs(dx) * 0.65)), 0.0)
+            speed = min(0.10, max(0.02, abs(dx) * 0.65))
+            direction = 1.0 if dx * cos(target_yaw) > 0 else -1.0
+            drive(direction * speed, 0.0)
         return False
     if abs(heading_error) > 0.08:
         drive(0.0, max(-0.45, min(0.45, heading_error * 1.2)))
         return False
     drive(0.0, 0.0)
     return True
+
+
+def begin_retrieval_grasp():
+    lift_motor.setPosition(0.29)
+    left_gripper.setPosition(0.0)
+    right_gripper.setPosition(0.0)
+    set_state("align_for_retrieve")
 
 
 def begin_line_recovery(
@@ -439,7 +463,7 @@ while robot.step(time_step) != -1:
             filtered_derivative = 0.0
             search_turn = last_seen_direction * min(
                 0.85, 0.45 + lost_steps * dt)
-            if lost_steps * dt >= 0.35 and recovery_attempts == 0:
+            if lost_steps * dt >= 1 and recovery_attempts == 0:
                 recovery_attempts = 1
                 drive(-0.16, -last_seen_direction * 0.18)
                 set_state("recover_reverse")
@@ -538,16 +562,16 @@ while robot.step(time_step) != -1:
     elif mission_state == "lower_for_pickup":
         drive(0.0, 0.0)
         if lift_position.getValue() <= -0.07:
-            left_gripper.setPosition(0.055)
-            right_gripper.setPosition(0.055)
+            left_gripper.setPosition(0.185)
+            right_gripper.setPosition(0.185)
             set_state("grasp_floor_cube")
 
     elif mission_state == "grasp_floor_cube":
         drive(0.0, 0.0)
-        if now - state_started >= 1.8:
+        if now - state_started >= 5.0:
             left_grip = left_gripper_position.getValue()
             right_grip = right_gripper_position.getValue()
-            if abs(left_grip) < 0.062 and abs(right_grip) < 0.062:
+            if abs(left_grip) < 0.18 and abs(right_grip) < 0.18:
                 lift_motor.setPosition(0.12)
                 set_state("raise_floor_cube")
             elif pickup_attempts == 0:
@@ -601,21 +625,26 @@ while robot.step(time_step) != -1:
     elif mission_state == "align_for_retrieve":
         drive(0.0, 0.0)
         if lift_position.getValue() >= 0.28:
-            left_gripper.setPosition(0.055)
-            right_gripper.setPosition(0.055)
+            left_gripper.setPosition(0.185)
+            right_gripper.setPosition(0.185)
             set_state("grasp_from_robot2")
 
     elif mission_state == "grasp_from_robot2":
         drive(0.0, 0.0)
-        if now - state_started >= 1.8:
+        if now - state_started >= 5.0:
             left_grip = left_gripper_position.getValue()
             right_grip = right_gripper_position.getValue()
-            if abs(left_grip) < 0.062 and abs(right_grip) < 0.062:
+            if (0.005 < abs(left_grip) < 0.18 and
+                    0.005 < abs(right_grip) < 0.18):
                 carried_color = awaiting_relay_color
                 awaiting_relay_color = None
                 relay_ready = False
                 handoff_pending = False
                 lift_motor.setPosition(0.40)
+                print(
+                    "Relay cube gripped:",
+                    (round(left_grip, 3), round(right_grip, 3)),
+                    flush=True)
                 set_state("raise_retrieved_cube")
             else:
                 print(
@@ -639,33 +668,128 @@ while robot.step(time_step) != -1:
     elif mission_state == "approach_handoff":
         target_x = robot2_x + robot2_east_handoff_offset
         if drive_to_transfer_x(target_x, pi, gps_values, current_yaw):
+            handoff_shift_target_y = (
+                robot2_y + robot2_east_handoff_y_offset)
+            handoff_shift_direction = 1.0
+            handoff_shift_yaw = pi - handoff_shift_turn_angle
+            set_state("turn_for_handoff_shift")
+
+    elif mission_state == "turn_for_handoff_shift":
+        heading_error = atan2(
+            sin(handoff_shift_yaw - current_yaw),
+            cos(handoff_shift_yaw - current_yaw))
+        if abs(heading_error) <= 0.04:
+            drive(0.0, 0.0)
+            set_state("shift_handoff_right")
+        else:
+            drive(0.0, max(-0.45, min(0.45, heading_error * 1.2)))
+
+    elif mission_state == "shift_handoff_right":
+        remaining_shift = (
+            handoff_shift_target_y - gps_values[1]
+        ) * handoff_shift_direction
+        if remaining_shift <= handoff_shift_tolerance:
+            drive(0.0, 0.0)
+            set_state("turn_back_from_handoff_shift")
+        else:
+            drive(0.04, 0.0)
+
+    elif mission_state == "turn_back_from_handoff_shift":
+        heading_error = atan2(
+            sin(pi - current_yaw),
+            cos(pi - current_yaw))
+        if abs(heading_error) <= 0.04:
+            drive(0.0, 0.0)
             left_gripper.setPosition(0.0)
             right_gripper.setPosition(0.0)
             set_state("release_to_robot2")
+        else:
+            drive(0.0, max(-0.45, min(0.45, heading_error * 1.2)))
 
     elif mission_state == "approach_retrieve":
         target_x = robot2_x + robot2_west_retrieval_offset
+        retrieval_shift_final_y = (
+            robot2_y + robot2_west_retrieval_y_offset)
+        retrieval_shift_target_y = (
+            retrieval_shift_final_y - retrieval_turnback_y_drift)
+        retrieval_delta_y = retrieval_shift_target_y - gps_values[1]
+        if abs(retrieval_shift_final_y - gps_values[1]) <= retrieval_shift_tolerance:
+            if drive_to_transfer_x(target_x, 0.0, gps_values, current_yaw):
+                begin_retrieval_grasp()
+        else:
+            retrieval_shift_direction = (
+                1.0 if retrieval_delta_y > 0 else -1.0)
+            retrieval_shift_yaw = (
+                retrieval_shift_direction * retrieval_shift_turn_angle)
+            staging_x = (
+                target_x -
+                retrieval_turn_staging_clearance -
+                abs(retrieval_delta_y) /
+                tan(retrieval_shift_turn_angle)
+            )
+            if drive_to_transfer_x(staging_x, 0.0, gps_values, current_yaw):
+                set_state("turn_for_retrieve_shift")
+
+    elif mission_state == "turn_for_retrieve_shift":
+        heading_error = atan2(
+            sin(retrieval_shift_yaw - current_yaw),
+            cos(retrieval_shift_yaw - current_yaw))
+        if abs(heading_error) <= 0.04:
+            drive(0.0, 0.0)
+            set_state("shift_retrieve_alignment")
+        else:
+            drive(0.0, max(-0.45, min(0.45, heading_error * 1.2)))
+
+    elif mission_state == "shift_retrieve_alignment":
+        remaining_shift = (
+            retrieval_shift_target_y - gps_values[1]
+        ) * retrieval_shift_direction
+        print(remaining_shift)
+        if remaining_shift <= retrieval_shift_tolerance:
+            drive(0.0, 0.0)
+            set_state("turn_back_from_retrieve_shift")
+        else:
+            drive(0.04, 0.0)
+
+    elif mission_state == "turn_back_from_retrieve_shift":
+        heading_error = atan2(
+            sin(-current_yaw),
+            cos(-current_yaw))
+        if abs(heading_error) <= 0.04:
+            drive(0.0, 0.0)
+            set_state("finish_retrieve_approach")
+        else:
+            drive(0.0, max(-0.45, min(0.45, heading_error * 1.2)))
+
+    elif mission_state == "finish_retrieve_approach":
+        target_x = robot2_x + robot2_west_retrieval_offset
         if drive_to_transfer_x(target_x, 0.0, gps_values, current_yaw):
-            lift_motor.setPosition(0.29)
-            left_gripper.setPosition(0.0)
-            right_gripper.setPosition(0.0)
-            set_state("align_for_retrieve")
+            begin_retrieval_grasp()
 
     elif mission_state == "navigate_to_destination":
-        if delivery_index >= len(destination_array):
+        drive(-2, 90)
+        if now - state_started >= 1.2 and not drove: 
+            drive(2, 0)
+            print("drive")
+        if now - state_started >= 4:
+            drive(0,0)       
+            drove = True 
+        if delivery_index >= len(destination_array) :
             print("No destination sequence entry for delivery",
                   delivery_index + 1, flush=True)
             set_state("follow")
             continue
-        destination_color = destination_array[delivery_index]
-        target_x, target_y = destination_pad_locations[destination_color]
-        robot_x = target_x
-        robot_y = target_y + gripper_forward_offset
-        if drive_to_pose(
-                robot_x, robot_y, -pi / 2.0,
-                gps_values, current_yaw):
-            lift_motor.setPosition(-0.08)
-            set_state("lower_for_dropoff")
+        if drove:
+            destination_color = destination_array[delivery_index]
+            target_x, target_y = destination_pad_locations[destination_color]
+            robot_x = target_x
+            robot_y = target_y + gripper_forward_offset
+            if drive_to_pose(
+                    robot_x, robot_y, -pi / 2.0,
+                    gps_values, current_yaw):
+                lift_motor.setPosition(-0.08)
+                drove=False
+                set_state("lower_for_dropoff")
 
     elif mission_state == "lower_for_dropoff":
         drive(0.0, 0.0)
@@ -690,14 +814,18 @@ while robot.step(time_step) != -1:
             set_state("back_from_destination")
 
     elif mission_state == "back_from_destination":
-        drive(-0.12, 0.0)
-        if now - state_started >= 0.8:
-            drive(0.0, 0.0)
+        drive(-3,0)
+        if now - state_started >= 1:
+            drive(-2, 90)
+        if now - state_started >= 2.5:
+            drive(2, 0)
+        if now - state_started >= 4:
+            drive(0,0)
             set_state("return_to_track")
 
     elif mission_state == "return_to_track":
         if drive_to_pose(
-                -3.4, 1.6, 0.0, gps_values, current_yaw,
+                0, 1.6, 0.0, gps_values, current_yaw,
                 position_tolerance=0.12, minimum_speed=0.05):
             last_error = 0.0
             integral_error = 0.0

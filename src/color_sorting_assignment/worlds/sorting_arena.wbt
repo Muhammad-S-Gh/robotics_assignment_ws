@@ -15,8 +15,8 @@ WorldInfo {
   basicTimeStep 16
 }
 Viewpoint {
-  orientation -0.3836624500071342 0.4026542457888597 0.831067195118859 1.7071017953279641
-  position 2.8284611827038986 -7.012189394859237 8.130456492281507
+  orientation 0.2510326304699315 -0.1682672480773082 -0.9532411823163308 4.278739693377946
+  position 2.886509777546775 -7.526058434339881 5.074784854755975
 }
 Background {
   backUrl [
@@ -49,7 +49,6 @@ Solid {
   children [
     Shape {
       appearance PBRAppearance {
-        baseColor 1 1 1
         roughness 1
       }
       geometry Box {
@@ -58,7 +57,6 @@ Solid {
     }
     Shape {
       appearance PBRAppearance {
-        emissiveColor 1 1 1
         baseColorMap ImageTexture {
           url [
             "../textures/floor_pow2.jpeg"
@@ -66,6 +64,8 @@ Solid {
           repeatS FALSE
           repeatT FALSE
         }
+        roughness 1
+        emissiveColor 1 1 1
         emissiveColorMap ImageTexture {
           url [
             "../textures/floor_pow2.jpeg"
@@ -73,7 +73,6 @@ Solid {
           repeatS FALSE
           repeatT FALSE
         }
-        roughness 1
       }
       geometry IndexedFaceSet {
         coord Coordinate {
@@ -179,11 +178,10 @@ Solid {
   }
 }
 Solid {
-  translation 0 0 0.11
+  translation 0 0 0.08
   children [
     Shape {
       appearance PBRAppearance {
-        baseColor 1 1 1
         roughness 0.9
       }
       geometry Box {
@@ -192,7 +190,6 @@ Solid {
     }
     Shape {
       appearance PBRAppearance {
-        emissiveColor 1 1 1
         baseColorMap ImageTexture {
           url [
             "../textures/platform_pow2.png"
@@ -200,6 +197,8 @@ Solid {
           repeatS FALSE
           repeatT FALSE
         }
+        roughness 1
+        emissiveColor 1 1 1
         emissiveColorMap ImageTexture {
           url [
             "../textures/platform_pow2.png"
@@ -207,7 +206,6 @@ Solid {
           repeatS FALSE
           repeatT FALSE
         }
-        roughness 1
       }
       geometry IndexedFaceSet {
         coord Coordinate {
@@ -240,8 +238,8 @@ Solid {
         Shape {
           appearance PBRAppearance {
             baseColor 0.01 0.01 0.01
-            emissiveColor 0.005 0.005 0.005
             roughness 1
+            emissiveColor 0.005 0.005 0.005
           }
           geometry Box {
             size 2.1 0.045 0.001
@@ -256,7 +254,7 @@ Solid {
   }
 }
 Solid {
-  translation 1.12 0 0.28
+  translation 1.12 0 0.26
   children [
     Shape {
       appearance PBRAppearance {
@@ -274,7 +272,7 @@ Solid {
   }
 }
 Solid {
-  translation -1.12 0 0.28
+  translation -1.12 0 0.26
   children [
     Shape {
       appearance PBRAppearance {
@@ -292,7 +290,7 @@ Solid {
   }
 }
 Solid {
-  translation 0 1.02 0.28
+  translation 0 1.02 0.24
   children [
     Shape {
       appearance PBRAppearance {
@@ -310,7 +308,7 @@ Solid {
   }
 }
 Solid {
-  translation 0 -1.02 0.28
+  translation 0 -1.02 0.26
   children [
     Shape {
       appearance PBRAppearance {
@@ -328,22 +326,22 @@ Solid {
   }
 }
 SortCube {
-  translation 4.1 1.575 0.045
+  translation 4.1 1.575 0.04498430806473283
   color 0.05 0.25 0.92
   name "Blue pickup cube"
 }
 SortCube {
-  translation 3.42 -2.2 0.045
+  translation 3.42 -2.2 0.04498430806473283
   color 0.08 0.68 0.2
   name "Green pickup cube"
 }
 SortCube {
-  translation 2.0 -1.8 0.045
+  translation 2 -1.8 0.04498430806473283
   color 0.88 0.06 0.06
   name "Red pickup cube"
 }
 SortCube {
-  translation 2.45 0.5 0.045
+  translation 2.45 0.5 0.04498430806473283
   color 1 0.78 0.02
   name "Yellow pickup cube"
 }
@@ -387,8 +385,6 @@ ColorTile {
   color 0.88 0.06 0.06
   name "Destination sequence tile 4"
 }
-
-# Destination Landing pads
 LandingTile {
   translation -2.5 1.25 0
   color 1 0.78 0.02
@@ -409,15 +405,13 @@ LandingTile {
   color 0.05 0.25 0.92
   name "Destination landing blue"
 }
-
 CustomRobot {
-  translation 0.4 1.60 0.12
-  rotation 0 0 1 0
+  translation 0.15533 1.60187 0.119249
+  rotation -0.820052748807317 -0.4439501960221104 -0.3611394642316082 0.006758350333650336
   name "Robot 1 - Custom Differential Robot"
-  controller "line_follower"
 }
 CustomPlatformRobot {
-  translation 0.75 0 0.34
+  translation 0.752466 8.08042e-08 0.319529
+  rotation -0.2736389898153128 0.05817809978143233 0.9600713577430985 4.2292790664101523e-07
   name "Robot 2 - raised platform - Custom platform robot"
-  controller "<extern>"
 }
